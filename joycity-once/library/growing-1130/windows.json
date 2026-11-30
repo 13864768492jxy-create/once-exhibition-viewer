@@ -1,0 +1,195 @@
+{
+  "ga-01": {
+    "source": "80x60_CMYK.tif",
+    "sourcePixels": [
+      7087,
+      9449
+    ],
+    "sourceFraction": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "fit": "proportional",
+    "sizeCm": [
+      48,
+      64
+    ],
+    "clearMarginsCm": {
+      "left": 11,
+      "right": 11,
+      "top": 26,
+      "bottom": 90
+    },
+    "texture": "ga-01.png"
+  },
+  "ga-02": {
+    "source": "120x70_CMYK.tif",
+    "sourcePixels": [
+      8268,
+      14173
+    ],
+    "sourceFraction": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "fit": "regional-vertical-scale",
+    "sizeCm": [
+      70,
+      180
+    ],
+    "clearMarginsCm": {
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "bottom": 0
+    },
+    "texture": "ga-02-upper100-lower120.jpg",
+    "verticalRemap": {
+      "sourceRows": [
+        0,
+        1984,
+        5332,
+        6330,
+        12446,
+        14173
+      ],
+      "targetCm": [
+        0.0,
+        25.463957426221576,
+        53.809385582970485,
+        77.59216255442671,
+        139.72859216255443,
+        180.0
+      ],
+      "photoBands": [
+        {
+          "index": 1,
+          "verticalScale": 1.0
+        },
+        {
+          "index": 3,
+          "verticalScale": 1.2
+        }
+      ],
+      "boundaryScales": [
+        1,
+        1,
+        1,
+        1.2,
+        1.2,
+        1
+      ],
+      "transitionFraction": 0.12,
+      "axis": "y, measured down from top; x is proportional throughout",
+      "sourcePixels": [
+        8268,
+        14173
+      ],
+      "curve": "integrated raised-cosine ramps in background; constant scale in photo bands"
+    }
+  },
+  "ga-03": {
+    "source": "140x60_CMYK.tif",
+    "sourcePixels": [
+      7087,
+      16535
+    ],
+    "sourceFraction": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "fit": "stretch-full-art",
+    "sizeCm": [
+      70,
+      180
+    ],
+    "clearMarginsCm": {
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "bottom": 0
+    },
+    "texture": "ga-03.jpg"
+  },
+  "ga-04": {
+    "source": "160x70_CMYK.tif",
+    "sourcePixels": [
+      8268,
+      18898
+    ],
+    "sourceFraction": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "fit": "stretch-full-art",
+    "sizeCm": [
+      70,
+      180
+    ],
+    "clearMarginsCm": {
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "bottom": 0
+    },
+    "texture": "ga-04.jpg"
+  },
+  "ga-05": {
+    "source": "165x60_CMYK.tif",
+    "sourcePixels": [
+      7087,
+      19488
+    ],
+    "sourceFraction": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "fit": "stretch-full-art",
+    "sizeCm": [
+      70,
+      180
+    ],
+    "clearMarginsCm": {
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "bottom": 0
+    },
+    "texture": "ga-05.jpg"
+  },
+  "ga-06": {
+    "source": "180x60_CMYK.tif",
+    "sourcePixels": [
+      7087,
+      21260
+    ],
+    "sourceFraction": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "fit": "stretch-full-art",
+    "sizeCm": [
+      70,
+      180
+    ],
+    "clearMarginsCm": {
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "bottom": 0
+    },
+    "texture": "ga-06.jpg"
+  }
+}

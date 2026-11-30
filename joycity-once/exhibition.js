@@ -16,6 +16,21 @@ function box(parent, name, width, height, depth, x, y, z, material) {
   return mesh;
 }
 
+function pictureFrame(parent, name, width, height, face, depth, backZ, material) {
+  const rectangle = (w, h) => [
+    new THREE.Vector2(-w / 2, -h / 2), new THREE.Vector2(-w / 2, h / 2),
+    new THREE.Vector2(w / 2, h / 2), new THREE.Vector2(w / 2, -h / 2),
+  ];
+  const profile = new THREE.Shape(rectangle(width, height));
+  profile.holes.push(new THREE.Path(rectangle(width - 2 * face, height - 2 * face).reverse()));
+  const geometry = new THREE.ExtrudeGeometry(profile, {depth, bevelEnabled: false});
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = name;
+  mesh.position.z = backZ;
+  mesh.userData.frameRails = 4;
+  parent.add(mesh);
+}
+
 function plane(parent, name, width, height, material, z = 0) {
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
   mesh.name = name;
@@ -464,9 +479,9 @@ function joinedGlassPlans(layout) {
   const specs = new Map((layout.joinedGlassGroups || []).map(group => [group.id, group]));
   for (const id of new Set(records.map(record => record.joinedGroup).filter(Boolean))) {
     const members = records.filter(record => record.joinedGroup === id);
-    if (members.length < 2) throw new Error(`连续玻璃组 ${id} 至少需要两片`);
     const spec = specs.get(id) || {id, supportType: 'shared-seam-clamp'};
-    if (spec.supportType !== 'shared-seam-clamp') throw new Error(`连续玻璃组 ${id} 支撑类型无效`);
+    const supportType = members.length === 1 ? 'independent-edge-clamp' : 'shared-seam-clamp';
+    if (spec.supportType !== supportType) throw new Error(`玻璃组 ${id} 的支撑类型与玻璃片数不符`);
     const first = members[0], a = finite(first.yaw, 0) * RAD, direction = [Math.cos(a), Math.sin(a)];
     let normal = [-direction[1], direction[0]];
     if (first.normal && normal[0] * first.normal[0] + normal[1] * first.normal[1] < 0) normal = normal.map(n => -n);
@@ -486,7 +501,7 @@ function joinedGlassPlans(layout) {
     const stations = edges.map((t, index) => ({id: `${id}-support-${String(index + 1).padStart(2, '0')}`, kind: index === 0 || index === edges.length - 1 ? 'outer' : 'seam', localX: (t - mid) * (right[0] * direction[0] + right[1] * direction[1]), canonicalPosition: [center[0] + direction[0] * (t - mid), 0, center[2] + direction[1] * (t - mid)], touchingWorkIds: index === 0 ? [members[0].id] : index === edges.length - 1 ? [members.at(-1).id] : [members[index - 1].id, members[index].id]}));
     const supportRecord = {...spec, supportPlacement: 'edge', supportStations: stations.map(station => station.localX)};
     const descriptor = tileClampGeometry(supportRecord, width, height, bottom);
-    plans.push({id, members, center, normal, right, direction, width, height, bottom, stations, descriptor});
+    plans.push({id, supportType, members, center, normal, right, direction, width, height, bottom, stations, descriptor});
   }
   return plans;
 }
@@ -566,7 +581,10 @@ export async function buildExhibition({scene, renderer, trackWash, layout = {}, 
   const anisotropy = Math.min(renderer?.capabilities?.getMaxAnisotropy?.() || 1, 8);
   const poetryTextureCap = globalThis.matchMedia?.('(pointer: coarse), (max-width: 760px)')?.matches ? 2048 : 4096;
   stats.poetryTextureCap = poetryTextureCap;
-  const pillowAssetPath=layout.revision.endsWith('trial11')?'models/white-pillow-trial11.json':(layout.works||[]).find(w=>w.pillowMesh)?.pillowMesh;
+  const pillowRecord = (layout.works || []).find(work => work.pillowMesh);
+  let pillowAssetPath = pillowRecord?.pillowMesh;
+  if (pillowRecord && layout.revision.endsWith('trial22')) pillowAssetPath = 'models/traveler-pillows.json';
+  if (pillowRecord && layout.revision.endsWith('trial11')) pillowAssetPath = 'models/white-pillow-trial11.json';
   const pillowAsset=pillowAssetPath ? await fetch(pillowAssetPath).then(r=>{if(!r.ok)throw new Error('白枕头模型未能读取');return r.json();}):null;
   const projectionMaterials=[];let projectionVideo=null,projectionTexture=null;
   const loadingTexture = messageTexture('图像载入中');
@@ -612,6 +630,15 @@ export async function buildExhibition({scene, renderer, trackWash, layout = {}, 
       material.userData.clothLight={value:.85};
       material.onBeforeCompile=shader=>{
         shader.uniforms.clothLight=material.userData.clothLight;
+        shader.vertexShader='varying float projectorCosine; varying vec2 fabricPosition;\n'+shader.vertexShader.replace(
+          '#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n projectorCosine=max(normal.z,0.); fabricPosition=position.xy;');
+        shader.fragmentShader='varying float projectorCosine; varying vec2 fabricPosition;\n'+shader.fragmentShader.replace(
+          '#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance *= projectorCosine;');
+        shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+          vec2 thread = fabricPosition * vec2(1190.,1420.);
+          vec2 resolved = vec2(1.) - smoothstep(vec2(.12),vec2(.5),fwidth(thread));
+          float fibre = dot(cos(6.283185 * thread),resolved) * .5;
+          diffuseColor.rgb *= .94 + .025*fibre;`);
         shader.fragmentShader='uniform float clothLight;\n'+shader.fragmentShader;
         shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.directDiffuse *= clothLight; reflectedLight.indirectDiffuse *= clothLight;');
       };
@@ -621,7 +648,12 @@ export async function buildExhibition({scene, renderer, trackWash, layout = {}, 
     const image = plane(object, '原始图像_完整比例', width, height, material, z);
     if (printed) { printedMeshes.add(image); reflectiveMeshes.add(image); probeExcluded.add(image); image.userData.printedGlassStudy = printed; image.userData.printedGlassRecord = record; }
     if (printed) image.onAfterRender=()=>{if (!printedGpuSeen.has(image) && material.uniforms.imageReady.value>0) {printedGpuSeen.add(image);publishGlassDebug();}};
-    const src = record.imageUrl || record.image || (record.type === 'photo' ? item?.detailImage : null) || item?.image || item?.preview || item?.previewImage;
+    let src = record.imageUrl || record.image || (record.type === 'photo' ? item?.detailImage : null) || item?.image || item?.preview || item?.previewImage;
+    if(src && printed && record.printWindow && poetryRasterEvidence){
+      const versioned=new URL(src,globalThis.document?.baseURI || globalThis.location?.href || 'http://localhost/');
+      versioned.searchParams.set('v',poetryRasterEvidence.sourceLayoutSHA256.slice(0,12));
+      src=versioned.href;
+    }
     image.userData.source = src || null;
     image.userData.slotDimensions = [width, height];
     stats.textures++;
@@ -808,7 +840,13 @@ export async function buildExhibition({scene, renderer, trackWash, layout = {}, 
     const {a, direction, normal} = surfaces.get(guide.surfaceId);
     const center = [a[0]+direction[0]*guide.along+normal[0]*.009, guide.centerY, a[1]+direction[1]*guide.along+normal[1]*.009];
     const mount = faceGroup(group, '分区展签_' + guide.id, center, normal);
-    imageOn(mount, null, guide, guide.width, guide.height, 0, {alpha:true, preserveDimensions:true});
+    let print=guide;
+    if(guide.imageUrl && poetryRasterEvidence){
+      const url=new URL(guide.imageUrl,globalThis.document?.baseURI || globalThis.location?.href || 'http://localhost/');
+      url.searchParams.set('v',poetryRasterEvidence.sourceLayoutSHA256.slice(0,12));
+      print={...guide,imageUrl:url.href};
+    }
+    imageOn(mount, null, print, guide.width, guide.height, 0, {alpha:true, preserveDimensions:true});
     mount.userData = {role:'wallGuide', guideId:guide.id, memberIds:guide.members};
   }
   stats.wallGuides = layout.wallGuides?.length || 0;
@@ -865,8 +903,9 @@ export async function buildExhibition({scene, renderer, trackWash, layout = {}, 
       const pw=record.pillowWidth,ph=record.pillowHeight;
       for(let i=0;i<record.pillowCount;i++){
         const cx=(i-(record.pillowCount-1)/2)*(pw+record.pillowGap),crop=record.pillowCrops[i],positions=[],uvs=[];
-        for(let j=0;j<pillowAsset.positions.length;j+=3){
-          const x=pillowAsset.positions[j],y=pillowAsset.positions[j+1],z=pillowAsset.positions[j+2];
+        const source = pillowAsset.variants?.[i] || pillowAsset.positions;
+        for(let j=0;j<source.length;j+=3){
+          const x=source[j],y=source[j+1],z=source[j+2];
           positions.push(cx+x*pw,y*ph,z*depth);
           const u=THREE.MathUtils.clamp(x/record.projectionCoverage[0]+.5,0,1),v=THREE.MathUtils.clamp(y/record.projectionCoverage[1]+.5,0,1);
           uvs.push(crop[0]+u*(crop[2]-crop[0]),1-crop[3]+v*(crop[3]-crop[1]));
@@ -875,11 +914,11 @@ export async function buildExhibition({scene, renderer, trackWash, layout = {}, 
         geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geometry.setIndex(pillowAsset.indices);geometry.computeVertexNormals();
         const pillow=imageOn(work,item,record,pw,ph,0,{preserveDimensions:true,clothProjection:true});
         pillow.geometry.dispose();pillow.geometry=geometry;pillow.name=`白色竖挂枕头_${i+1}_三联投影`;
-        Object.assign(pillow.userData,{projectionCrop:crop,illustrativeDimensions:true,geometrySource:pillowAsset.source,license:pillowAsset.license});
+        Object.assign(pillow.userData,{projectionCrop:crop,illustrativeDimensions:true,individualShell:Boolean(pillowAsset.variants),geometrySource:pillowAsset.source,license:pillowAsset.license});
       }
       work.userData.displayMode='pillow-projection';stats.pillowSurfaces=(stats.pillowSurfaces||0)+record.pillowCount;stats.videos++;
       stats.pillowModelSource=pillowAsset.source;
-      renderer?.domElement?.setAttribute?.('data-pillow-model',JSON.stringify({count:record.pillowCount,source:pillowAsset.source,vertices:pillowAsset.positions.length/3,whiteMaterial:true}));
+      renderer?.domElement?.setAttribute?.('data-pillow-model',JSON.stringify({count:record.pillowCount,source:pillowAsset.source,vertices:(pillowAsset.variants?.[0] || pillowAsset.positions).length/3,whiteMaterial:true}));
     } else if (record.type === 'video') {
       const caseMaterial = new THREE.MeshStandardMaterial({color: record.frameColor || '#20231f', roughness: .47, side: THREE.DoubleSide});
       box(work, '影像显示器_外形示意', width, height, depth, 0, 0, depth / 2, caseMaterial);
@@ -894,21 +933,21 @@ export async function buildExhibition({scene, renderer, trackWash, layout = {}, 
     } else {
       const face = Math.max(0, Math.min(finite(record.frameFace, record.type === 'large' ? 0 : .016), width * .2, height * .2));
       const mat = new THREE.MeshBasicMaterial({color: record.matColor || '#f8f7f2', side: THREE.DoubleSide, toneMapped: false});
-      trackWash?.applyPrintSurface?.(mat,record.id,'paper');
-      box(work, '背板_试排厚度', width, height, depth * .72, 0, 0, depth * .36, backing);
+      if (trackWash?.continuous) trackWash.apply(mat);
+      // The backing seats halfway under the moulding, clear of all exterior faces.
+      const backInset = face > 0 ? depth * .04 : 0;
+      box(work, '背板_试排厚度', width - face, height - face, depth * .72 - backInset, 0, 0, (depth * .72 + backInset) / 2, backing);
       plane(work, '白卡纸', Math.max(.001, width - face * 2), Math.max(.001, height - face * 2), mat, depth * .76);
       if (face > 0) {
         const frameMaterial = new THREE.MeshStandardMaterial({color: record.frameColor || '#48483e', roughness: .66, side: THREE.DoubleSide});
-        if(frameMaterial.color.r > .65) trackWash?.applyPrintSurface?.(frameMaterial,record.id,'rim');
-        box(work, '上框条', width, face, depth, 0, (height - face) / 2, depth / 2, frameMaterial);
-        box(work, '下框条', width, face, depth, 0, -(height - face) / 2, depth / 2, frameMaterial);
-        box(work, '左框条', face, height - face * 2, depth, -(width - face) / 2, 0, depth / 2, frameMaterial);
-        box(work, '右框条', face, height - face * 2, depth, (width - face) / 2, 0, depth / 2, frameMaterial);
+        if (trackWash?.continuous) trackWash.apply(frameMaterial);
+        pictureFrame(work, '相框', width, height, face, depth, 0, frameMaterial);
       }
       if(face>0)trackWash?.frameContact(work,width,height,depth,center,normal);
       const slotWidth = Math.min(imageWidth, Math.max(.001, width - face * 2));
       const slotHeight = Math.min(imageHeight, Math.max(.001, height - face * 2));
-      imageOn(work, item, record, slotWidth, slotHeight, depth * .76 + .001);
+      const print = imageOn(work, item, record, slotWidth, slotHeight, depth * .76 + .001);
+      if (trackWash?.continuous) trackWash.apply(print.material);
       if (record.type === 'large') stats.large++;
       else stats.photos++;
     }
@@ -1017,15 +1056,16 @@ export async function buildExhibition({scene, renderer, trackWash, layout = {}, 
 
   for (const plan of joinedPlans) {
     const first = allGlassPanelRoots.get(plan.members[0].id), delta = [plan.center[0] - plan.members[0].x, plan.center[2] - plan.members[0].z];
-    const shared = new THREE.Group(); shared.name = `连续玻璃共用夹架_${plan.id}_尺寸未实测`;
+    const supportLabel = plan.members.length === 1 ? '独立玻璃边夹' : '连续玻璃共用夹架';
+    const shared = new THREE.Group(); shared.name = `${supportLabel}_${plan.id}_尺寸未实测`;
     shared.position.x = delta[0] * plan.right[0] + delta[1] * plan.right[1]; first.add(shared);
     const materials = {metal: new THREE.MeshStandardMaterial({color:'#181a19',roughness:.68,metalness:.2,flatShading:true,side:THREE.DoubleSide}),screw:new THREE.MeshStandardMaterial({color:'#464944',roughness:.52,metalness:.5,side:THREE.DoubleSide}),rubber:new THREE.MeshStandardMaterial({color:'#121310',roughness:.98,side:THREE.DoubleSide})};
     for (const part of plan.descriptor.parts) {
       const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position',new THREE.Float32BufferAttribute(part.vertices,3));geometry.setIndex(part.indices);geometry.computeVertexNormals();
-      const mesh = new THREE.Mesh(geometry,materials[part.kind]);mesh.name=`连续玻璃共用夹架_${part.kind}`;mesh.userData={joinedGroup:plan.id,notArtwork:true};shared.add(mesh);
+      const mesh = new THREE.Mesh(geometry,materials[part.kind]);mesh.name=`${supportLabel}_${part.kind}`;mesh.userData={joinedGroup:plan.id,notArtwork:true};shared.add(mesh);
     }
     const {parts:_parts,...summary}=plan.descriptor;
-    shared.userData={joinedGroup:plan.id,memberIds:plan.members.map(member=>member.id),canonicalPosition:plan.center,canonicalNormal:plan.normal,supportSummary:summary,stations:plan.stations,notArtwork:true,dimensionsStatus:'illustrative, not measured; shared clamp suitability unverified'};
+    shared.userData={joinedGroup:plan.id,supportType:plan.supportType,memberIds:plan.members.map(member=>member.id),canonicalPosition:plan.center,canonicalNormal:plan.normal,supportSummary:summary,stations:plan.stations,notArtwork:true,dimensionsStatus:'illustrative, not measured; shared clamp suitability unverified'};
     first.userData.joinedSupportSummary=summary;
     joinedGlassGroups.set(plan.id,shared);
     const half=plan.descriptor.footprintWidth/2, a=[plan.center[0]-plan.direction[0]*half,plan.center[2]-plan.direction[1]*half], b=[plan.center[0]+plan.direction[0]*half,plan.center[2]+plan.direction[1]*half];
@@ -1049,10 +1089,8 @@ export async function buildExhibition({scene, renderer, trackWash, layout = {}, 
     const base = new THREE.MeshStandardMaterial({color: activePalette.screenBase || record.baseColor || record.frameColor || '#61675f', roughness: .85, side: THREE.DoubleSide});
     screenBaseMaterials.add(base);
     const clear = new THREE.MeshStandardMaterial({color: record.glassColor || '#dce5df', roughness: .16, transparent: true, opacity: finite(record.opacity, .09), depthWrite: false, side: THREE.DoubleSide});
-    box(screen, '文字屏透明面_材质厚度待核', width - face * 2, height - face * 2, .008, 0, 0, 0, clear);
-    box(screen, '文字屏上框', width, face, depth, 0, (height - face) / 2, 0, frame);
-    box(screen, '文字屏下框', width, face, depth, 0, -(height - face) / 2, 0, frame);
-    for (const side of [-1, 1]) box(screen, '文字屏竖框', face, height - face * 2, depth, side * (width - face) / 2, 0, 0, frame);
+    box(screen, '文字屏透明面_材质厚度待核', width - face, height - face, .008, 0, 0, 0, clear);
+    pictureFrame(screen, '文字屏外框', width, height, face, depth, -depth / 2, frame);
     box(screen, '文字屏连续底座_非施工构造', baseWidth, baseHeight, baseDepth, 0, baseHeight / 2 - center[1], 0, base);
     for (const marking of record.manifestation || []) {
       const bandHeight = positive(marking.bandHeight, .035), lineHeight = positive(marking.lineHeight, .004);
@@ -1155,11 +1193,8 @@ export async function buildExhibition({scene, renderer, trackWash, layout = {}, 
       const f=record.framedPaper, pw=positive(f.paperWidth,.21), ph=positive(f.paperHeight,.297), edge=positive(f.frameFace,.008), d=positive(f.depth,.03), gap=finite(f.paperGap,.02), iw=pw+gap*2, ih=ph+gap*2;
       const fm=new THREE.MeshBasicMaterial({color:f.frameColor||'#252725',toneMapped:false});
       const bm=new THREE.MeshBasicMaterial({color:f.backingColor||'#d7d5ce',toneMapped:false});
-      box(textGroup,'纸上诗_浅灰背板',iw+2*edge,ih+2*edge,.002,0,0,-.010,bm);
-      box(textGroup,'纸上诗_框左',edge,ih+2*edge,d,-(iw+edge)/2,0,0,fm);
-      box(textGroup,'纸上诗_框右',edge,ih+2*edge,d,(iw+edge)/2,0,0,fm);
-      box(textGroup,'纸上诗_框上',iw,edge,d,0,(ih+edge)/2,0,fm);
-      box(textGroup,'纸上诗_框下',iw,edge,d,0,-(ih+edge)/2,0,fm);
+      box(textGroup,'纸上诗_浅灰背板',iw+edge,ih+edge,.002,0,0,-.010,bm);
+      pictureFrame(textGroup, '纸上诗_外框', iw+2*edge, ih+2*edge, edge, d, -d/2, fm);
       const shadowMat=new THREE.MeshBasicMaterial({color:'#b4b2aa',toneMapped:false});
       box(textGroup,'纸张离背板的轻影',pw+.001,ph+.001,.0002,.0015,-.0015,-.0087,shadowMat);
       box(textGroup,'纸张厚度',pw,ph,.0004,0,0,finite(f.paperDepth,-.002)-.0003,new THREE.MeshBasicMaterial({color:'#ffffff',toneMapped:false}));

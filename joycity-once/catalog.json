@@ -23,7 +23,9 @@
       "dimensionNote": "原展画面尺寸；新外框尺寸待定。",
       "medium": "黑白银盐胶片扫描后艺术微喷于绒面相纸",
       "presentation": "本次全部装裱；框型、卡纸与外框尺寸待定。",
-      "placement": null
+      "placement": null,
+      "proposedDimensions": "画面 96 × 78.9 cm",
+      "proposedPresentation": "原 TIFF 等比重喷。本轮模型按 4 cm 白卡与 8 mm 框试配，成品外径待确认。"
     },
     {
       "id": "once_02",
@@ -233,7 +235,8 @@
       "dimensionNote": "原展画面尺寸；新外框尺寸待定。",
       "medium": "黑白银盐胶片扫描后艺术微喷于绒面相纸",
       "presentation": "本次全部装裱；框型、卡纸与外框尺寸待定。",
-      "placement": null
+      "placement": null,
+      "proposedPresentation": "本展拟用铝合金框，当前按原展外径试排，卡纸、框色及成品尺寸待核。"
     },
     {
       "id": "once_21",
@@ -247,7 +250,8 @@
       "dimensionNote": "原展画面尺寸；新外框尺寸待定。",
       "medium": "黑白银盐胶片扫描后艺术微喷于绒面相纸",
       "presentation": "本次全部装裱；框型、卡纸与外框尺寸待定。",
-      "placement": null
+      "placement": null,
+      "proposedPresentation": "本展拟用铝合金框，当前按原展外径试排，卡纸、框色及成品尺寸待核。"
     },
     {
       "id": "once_22",

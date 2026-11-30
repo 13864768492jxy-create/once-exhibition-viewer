@@ -5,9 +5,14 @@ const IDENTITY = Object.freeze({u: 0, v: 0, scale: 1});
 // These released layouts share every poem's coordinate system and support dimensions.
 const TRIAL20 = {revision: '20261118-trial20', sha: '04e5ead6ffd317af3851230e24312e7f4af5b149f4d0f6eca13fed8d80f0070b'};
 const TRIAL21 = {revision: '20261118-trial21', sha: 'ce7cad5654edf970e98ad0b5b642efd481e92e11cf3701c7384bad4d8b9ba247'};
+const INDEPENDENT_TITLE_EDITION = '63eac1aab9d30389bf92483a61a8086d88c48622cb28557a67dd6bf01b385ab1';
+const GROWING_EDITION = 'd0b69742cae7c0d025a37a71956858d0acd50b8d898c1f8fbdb3b3ec232da7ab';
 // Newest first. Only the exact released editions can share or migrate a draft.
 const TRIAL22_EDITIONS = [
-  'd0b69742cae7c0d025a37a71956858d0acd50b8d898c1f8fbdb3b3ec232da7ab',
+  '6ab83fc2970127696003079cef5a9cbdd88ceb9ab8c54de574ba0e1886146859',
+  INDEPENDENT_TITLE_EDITION,
+  'f42fe3fc1ce07e30d392a65f64729574c345f88605bf9ab93b7e9bd379e73850',
+  GROWING_EDITION,
   '18ec324d7d007ff7a201242d345bb3adb74df34dd36012203282e84472886e00',
   'e90a6d26372d33f4894b2b11c295846f693f5f9167912743ae0f041b1f92f4d4',
   'dbb4144adca7abedd904fcb8ac1bbe5b99053891b8e09d58259c329d0d10d627',
@@ -226,6 +231,8 @@ export function createPoetryEditorModel({THREE, exhibition, layout, space, onCha
     if (Object.keys(draft.transforms).some(id => !entries.has(id)) || Object.keys(draft.locks || {}).some(id => !entries.has(id))) throw new Error('方案含有当前展厅不存在的文字块。');
     const artistPositionsEdition = TRIAL22_EDITIONS.indexOf(migration22?.artistPositionsSHA);
     const draftEdition = TRIAL22_EDITIONS.indexOf(draft.baseLayoutSHA256);
+    const growingEdition = TRIAL22_EDITIONS.indexOf(GROWING_EDITION);
+    const independentTitleEdition = TRIAL22_EDITIONS.indexOf(INDEPENDENT_TITLE_EDITION);
     const needsArtistTranslation = inherited ||
       (previousEdition && (artistPositionsEdition < 0 || draftEdition > artistPositionsEdition));
     const next = {transforms: {}, locks: {}};
@@ -234,8 +241,9 @@ export function createPoetryEditorModel({THREE, exhibition, layout, space, onCha
       if (inherited && migration22?.addedIds.includes(id) && (id in draft.transforms || id in (draft.locks || {}))) {
         throw new Error('旧版草稿含有该版本尚未展出的文字。');
       }
-      const rehang = (inherited && migration22?.resetIds.includes(id)) ||
-        (previousEdition && migration22?.resetPreviousEditionIds?.includes(id));
+      const rehang = (previousEdition && draftEdition > independentTitleEdition && migration22?.resetIndependentTitleIds?.includes(id)) ||
+        (inherited && migration22?.resetIds.includes(id)) ||
+        (previousEdition && draftEdition > growingEdition && migration22?.resetPreviousEditionIds?.includes(id));
       if (rehang) {
         if (!plain(raw) || Object.keys(raw).length !== 3 || ![raw.u,raw.v,raw.scale].every(finite) || raw.scale < .25 || raw.scale > 2) {
           throw new Error('旧版文字数据无效。');
@@ -249,7 +257,21 @@ export function createPoetryEditorModel({THREE, exhibition, layout, space, onCha
         // The published base already contains these translations. Re-express a
         // saved draft in its new origin so its world-space placement is preserved.
         const offset = applied ? {...raw, u: raw.u-applied.u, v: raw.v-applied.v} : raw;
-        next.transforms[id] = validated(entry, offset, true);
+        // An untouched floor inscription follows its new base. An explicitly
+        // dragged inscription stays on the spot chosen in the older draft.
+        const oldFloorPose = inherited || (previousEdition && draftEdition >= growingEdition);
+        if (id === 'moonlight' && oldFloorPose && finite(offset.u) && finite(offset.v)
+            && (Math.abs(offset.u) > EPS || Math.abs(offset.v) > EPS)) {
+          const oldFloorDepth = 26.65;
+          next.transforms[id] = validated(entry, {...offset, v: offset.v + oldFloorDepth - entry.basePosition[2]}, true);
+        } else {
+          const adopted = (inherited || previousEdition) && migration22?.secondAuthorOffsets?.[id];
+          // An untouched old group follows the adopted hanging. For an authored
+          // displacement, convert its old local coordinates into the new base.
+          const moved = offset.u !== 0 || offset.v !== 0;
+          const value = adopted && moved ? {...offset, u: offset.u - adopted.u, v: offset.v - adopted.v} : offset;
+          next.transforms[id] = validated(entry, value, true);
+        }
       }
       const locked = draft.locks?.[id] ?? DEFAULT_LOCKS.has(id);
       if (typeof locked !== 'boolean') throw new Error(`「${id}」的锁定状态无效。`);

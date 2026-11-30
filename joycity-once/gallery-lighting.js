@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import { makeFramingStudy } from './gallery-framing.js?v=20261119-trial22-light-r6';
+import { continuousTrackHead } from './gallery-print-light.js?v=816416e6c8a9';
 
 // All coordinates used to aim and bake heads are in the measured-room convention (+Z toward B).
 // This is a relative lighting study. Beam spreads and intensities are design values.
@@ -45,8 +45,9 @@ export function bakeIrradiance(space, partitions, rows) {
           const inv = 1 / Math.sqrt(Math.max(.01, r2));
           const cosine = (dx * head.aim.x + dy * head.aim.y + dz * head.aim.z) * inv;
           if (cosine <= 0) continue;
-          const cone2 = cosine * cosine;
-          const beam = head.power * cone2 * cone2 * inv / (1.0 + r2);
+          const profile = head.outerCos === undefined ? cosine ** 4
+            : THREE.MathUtils.smoothstep(cosine, head.outerCos, head.innerCos);
+          const beam = head.power * profile * inv / (1.0 + r2);
           sideLight += beam * Math.abs(dx);
           floorLight += beam * Math.max(0, -dy);
           endLight += beam * Math.abs(dz);
@@ -116,11 +117,14 @@ export function createTrackWash(space, layout) {
   const revision = Number(layout.revision.match(/trial(\d+)$/)?.[1]);
   if (!(revision >= 21) || !space.lighting?.rowPositions?.length || !space.lighting.headXs?.length) return null;
   const {lighting}=space;
-  const rows = makeTrackRows(space);
-  const { texture, scale, bias } = bakeIrradiance(space, layout.partitions || [], rows);
-  const framing = revision >= 22 ? makeFramingStudy(space,layout,rows) : null;
+  const continuous = revision >= 22 && lighting.headXs.length === 6;
+  const rows = continuous ? lighting.rowPositions.map((_, r) =>
+    lighting.headXs.map((_, c) => continuousTrackHead(space, r, c))) : makeTrackRows(space);
+  const base = continuous ? rows.map(row => row.filter(head => head.role !== 'cross')) : rows;
+  const { texture, scale, bias } = bakeIrradiance(space, layout.partitions || [], base);
+  const supplemented = continuous ? bakeIrradiance(space, layout.partitions || [], rows).texture : texture;
   const enabled = { value: 1 };
-  const cutEnabled = framing ? {value:1} : null;
+  const crossFill = continuous ? {value:1} : null;
   const contactMaterial=new THREE.ShaderMaterial({
     uniforms:{trackMix:enabled}, transparent:true,depthWrite:false,toneMapped:false,
     vertexShader:`attribute vec3 frameContact; varying vec2 localPos; varying vec3 edge;
@@ -130,23 +134,11 @@ export function createTrackWash(space, layout) {
         gl_FragColor=vec4(0.,0.,0.,.13*trackMix*(1.-smoothstep(-edge.z,edge.z,dist)));}`,
   });
   return {
-    enabled, cutEnabled,
-    headAim(row, i) {
-      const spot = framing?.fixtures.get(row+':'+i);
-      return cutEnabled?.value && spot ? spot.aim : rows[row][i].aim;
-    },
-    applyPrintSurface(material, id, finish) {
-      const light = framing?.settings?.get(id);
-      if (!light) return;
-      const gain = finish === 'paper' ? light.paperGain : light.rimGain;
-      material.onBeforeCompile = shader => {
-        shader.uniforms.paperCut = cutEnabled;
-        shader.uniforms.paperGain = {value:gain};
-        shader.fragmentShader = 'uniform float paperCut, paperGain;\n' + shader.fragmentShader;
-        shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>',
-          'outgoingLight *= mix(1.,paperGain,paperCut);\n#include <opaque_fragment>');
-      };
-      material.customProgramCacheKey = () => 'once-print-surface-r6';
+    enabled, crossFill, continuous,
+    headAim(row, i) { return rows[row][i].aim; },
+    headActive(row, i, withCross = crossFill?.value ?? 1) {
+      const head = rows[row][i];
+      return head.power > 0 && (head.role !== 'cross' || withCross > 0);
     },
     frameContact(group,width,height,depth,center,normal) {
       addFrameContact(group,width,height,depth,center,normal,rows,lighting.railHeight-.15,contactMaterial);
@@ -159,29 +151,27 @@ export function createTrackWash(space, layout) {
         shader.uniforms.trackScale = { value: scale };
         shader.uniforms.trackBias = { value: bias };
         shader.uniforms.trackMix = enabled;
-        if (framing) {
-          shader.uniforms.cutField = {value:framing.texture};
-          shader.uniforms.cutMix = cutEnabled;
-        }
-        const varyings = 'varying vec3 trackUVW;\nvarying vec3 trackAxis;\n' + (framing ? 'varying vec3 cutPosition;\n' : '');
+        shader.uniforms.groupField = {value:supplemented};
+        shader.uniforms.crossFill = crossFill || {value:0};
+        const varyings = 'varying vec3 trackUVW;\nvarying vec3 trackAxis;\n';
         shader.vertexShader = varyings + 'uniform vec3 trackScale; uniform vec3 trackBias;\n' + shader.vertexShader;
         shader.vertexShader = shader.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
           vec3 trackWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
-          ${framing ? 'cutPosition = trackWorld * vec3(1.,1.,-1.);' : ''}
           trackUVW = trackWorld * vec3(1., 1., -1.) * trackScale + trackBias;
           trackAxis = normalize(mat3(modelMatrix) * normal);
         `);
-        shader.fragmentShader = varyings + 'uniform highp sampler3D trackField; uniform float trackMix;\n' + (framing?.fragment || '') + '\n' + shader.fragmentShader;
+        shader.fragmentShader = varyings + 'uniform highp sampler3D trackField, groupField; uniform float trackMix, crossFill;\n' + shader.fragmentShader;
         shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
-          vec3 gains = .6 + .6 * texture(trackField, trackUVW).rgb;
+          vec3 distribution = mix(texture(trackField,trackUVW).rgb,texture(groupField,trackUVW).rgb,crossFill);
+          vec3 gains = .6 + .6 * distribution;
+          ${continuous ? 'gains.xz *= .84;' : ''}
           vec3 axis = normalize(trackAxis);
           float baseGain = dot(gains,axis*axis);
           outgoingLight *= mix(1.,baseGain,trackMix);
-          ${framing ? 'outgoingLight *= mix(1.,framingGain(cutPosition,axis,baseGain),trackMix*cutMix);' : ''}
           #include <opaque_fragment>
         `);
       };
-      material.customProgramCacheKey = () => earlierKey + (framing ? '/track-framing-' + layout.revision : '/track-wash');
+      material.customProgramCacheKey = () => earlierKey + '/track-wash-soft-v2';
     },
   };
 }

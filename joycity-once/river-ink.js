@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { galleryHeadAim } from './gallery-lighting.js?v=20261118-trial21';
 
 // A satin overprint uses the English glyphs' existing alpha, under one modelled wall washer.
 export function installRiverInk(exhibition, space, trackWash) {
@@ -15,9 +14,9 @@ export function installRiverInk(exhibition, space, trackWash) {
   ink.localToWorld(center);
   const rows = lighting.rowPositions;
   const row = rows.reduce((best,z,i) => Math.abs(z+center.z)<Math.abs(rows[best]+center.z)?i:best,0);
-  const head = lighting.headXs.length - 2;
+  const head = lighting.headXs.length - (trackWash.continuous ? 3 : 2);
   const source = new THREE.Vector3(lighting.headXs[head], lighting.railHeight - .15, -rows[row]);
-  const aim = galleryHeadAim(space,row,head);
+  const aim = trackWash.headAim(row,head).clone();
   aim.z *= -1;
   const enabled = { value: 1 };
   const material = ink.material;

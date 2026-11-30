@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="600mm" height="1540mm" viewBox="0 0 600 1540">
+  <title>GROWING
+AGAIN</title>
+  <g aria-label="GROWING" fill="#29312d" fill-rule="evenodd" transform="translate(67 468) scale(0.76)">
+    <path transform="translate(0 0)" d="M104 24 L95 29 C87 14 72 7 54 7 C27 7 10 24 10 50 C10 76 27 93 54 93 C72 93 89 85 96 72 L96 57 L59 57 L59 48 L106 48 L106 75 C95 93 77 102 54 102 C22 102 0 81 0 50 C0 19 22 -2 54 -2 C75 -2 93 7 104 24 Z" />
+    <path transform="translate(115 0)" d="M0 0 H47 C69 0 82 10 82 29 C82 46 70 56 51 58 L87 100 H73 L38 59 H10 V100 H0 Z M10 9 V50 H46 C63 50 72 43 72 29 C72 16 63 9 46 9 Z" />
+    <path transform="translate(208 0)" d="M54 -2 C86 -2 108 19 108 50 C108 81 86 102 54 102 C22 102 0 81 0 50 C0 19 22 -2 54 -2 Z M54 7 C28 7 10 25 10 50 C10 76 28 93 54 93 C80 93 98 76 98 50 C98 25 80 7 54 7 Z" />
+    <path transform="translate(318 0)" d="M0 0 H11 L40 85 L66 0 H76 L102 85 L131 0 H142 L108 100 H97 L71 16 L45 100 H34 Z" />
+    <path transform="translate(464 0)" d="M0 0 H10 V100 H0 Z" />
+    <path transform="translate(482 0)" d="M0 0 H10 L80 84 V0 H90 V100 H80 L10 16 V100 H0 Z" />
+    <path transform="translate(578 0)" d="M104 24 L95 29 C87 14 72 7 54 7 C27 7 10 24 10 50 C10 76 27 93 54 93 C72 93 89 85 96 72 L96 57 L59 57 L59 48 L106 48 L106 75 C95 93 77 102 54 102 C22 102 0 81 0 50 C0 19 22 -2 54 -2 C75 -2 93 7 104 24 Z" />
+  </g>
+  <g aria-label="AGAIN" fill="#29312d" fill-rule="evenodd" transform="translate(286 856) scale(0.43)">
+    <path transform="translate(0 0)" d="M45 0 H55 L100 100 H89 L77 72 H23 L11 100 H0 Z M27 63 H73 L50 11 Z" />
+    <path transform="translate(103 0)" d="M104 24 L95 29 C87 14 72 7 54 7 C27 7 10 24 10 50 C10 76 27 93 54 93 C72 93 89 85 96 72 L96 57 L59 57 L59 48 L106 48 L106 75 C95 93 77 102 54 102 C22 102 0 81 0 50 C0 19 22 -2 54 -2 C75 -2 93 7 104 24 Z" />
+    <path transform="translate(215 0)" d="M45 0 H55 L100 100 H89 L77 72 H23 L11 100 H0 Z M27 63 H73 L50 11 Z" />
+    <path transform="translate(320 0)" d="M0 0 H10 V100 H0 Z" />
+    <path transform="translate(338 0)" d="M0 0 H10 L80 84 V0 H90 V100 H80 L10 16 V100 H0 Z" />
+  </g>
+</svg>

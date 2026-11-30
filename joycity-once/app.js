@@ -1,11 +1,12 @@
 import * as THREE from 'three';
+import {installBDoor,bDoorClear} from './b-door.js?v=a263207796d7';
 import {addVisitorInstallation} from './visitor-installation.js?v=20261119-trial22-light-r6';
-import { createTrackWash } from './gallery-lighting.js?v=20261119-trial22-light-r6';
-import { installRiverInk } from './river-ink.js?v=20261119-trial22';
-import { installPoetryEditor } from './poetry-editor.js?v=20261119-trial22-growing-r8';
+import { createTrackWash } from './gallery-lighting.js?v=6aebdf1bf260';
+import { installRiverInk } from './river-ink.js?v=95edc3032d0a';
+import { installPoetryEditor } from './poetry-editor.js?v=20261130-author-two-poems';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { installCatalog, catalogWorkTitle } from './catalog.js?v=20261119-trial22-series';
-import { buildExhibition } from './exhibition.js?v=20261119-trial22-light-r6';
+import { installCatalog, catalogWorkTitle } from './catalog.js?v=20261130-growing-sequence';
+import { buildExhibition } from './exhibition.js?v=9611af15957d';
 
 const $ = (s) => document.querySelector(s);
 const host = $('#canvas-host');
@@ -48,9 +49,13 @@ function visitorCamera(focalMm, wideFov, detailMm) {
   return cam;
 }
 let framedInspection=null, responsiveGroup=null;
+const realisticDialog = $('#realistic-dialog');
+const liveWalk = document.documentElement.classList.contains('realistic-walk');
+let realisticLighting, pillowTarget;
+const touchDirections = new Map();
 let updateComparisonLink=()=>{};
 let trackWash, roomLights;
-let photoCutRequested = new URLSearchParams(location.search).get('lighting') !== 'wash';
+let crossFillRequested = new URLSearchParams(location.search).get('lighting') !== 'wash';
 let trackWashRequested = new URLSearchParams(location.search).get('lighting') !== 'flat';
 const lightStudyUniform={value:0};
 function lightStudyMaterial(material,trafficSurface=false){
@@ -70,9 +75,9 @@ function lightStudyMaterial(material,trafficSurface=false){
 function updateLightStudy(){
   if(trackWash&&roomLights){
     const on=trialVisible&&trackWashRequested;
-    const cut=Number(on && photoCutRequested);
-    const changed=trackWash.enabled.value!==Number(on) || (trackWash.cutEnabled && trackWash.cutEnabled.value!==cut);
-    if(trackWash.cutEnabled)trackWash.cutEnabled.value=cut;
+    const cross=Number(on && crossFillRequested);
+    const changed=trackWash.enabled.value!==Number(on) || (trackWash.crossFill && trackWash.crossFill.value!==cross);
+    if(trackWash.crossFill)trackWash.crossFill.value=cross;
     trackWash.enabled.value=Number(on);
     roomLights.ambient.intensity=on?1.9:2.1;
     roomLights.sunlight.intensity=on?2.0:2.5;
@@ -86,7 +91,12 @@ function updateLightStudy(){
     }
   }
   lightStudyUniform.value=trialVisible&&$('#projection-light-study')?.checked?1:0;
-  groups?.lighting?.traverse(object=>{if(object.userData.controlledLens)object.material.color.set(lightStudyUniform.value?'#7e817c':'#fff8df');});
+  groups?.lighting?.traverse(lens=>{
+    if(!lens.userData.trackLens) return;
+    const indices=lens.parent.userData.trackIndices;
+    const active=!trackWash?.continuous || ((liveWalk || trackWash.enabled.value) && trackWash.headActive(...indices,liveWalk ? 1 : trackWash.crossFill.value));
+    lens.material.color.set(active && !(lens.userData.controlledLens && lightStudyUniform.value) ? '#fff8df' : '#777b76');
+  });
 }
 const trialName = () => trialLayout?.typographyStudy ? '字体试读' : '试排' + (trialLayout?.revision.match(/trial(\d+)/)?.[1] || '');
 let eyeHeight=1.6, walkLensMm=35, stopLensMm=40;
@@ -115,7 +125,7 @@ function buildLighting(){
       else head.rotation.z=(x<data.room.width/2?-1:1)*(.38+(row+i)%3*.07);
       groups.lighting.add(head);
       head.add(new THREE.Mesh(cylinder,white));const controlled=trialLayout.lightingStudy?.controlledZone?.side==='both'&&z>=trialLayout.lightingStudy.controlledZone.fromZ;
-      const disk=new THREE.Mesh(lens,controlled?face.clone():face);disk.userData.controlledLens=controlled&&(!trackWash||Math.min(i,d.headXs.length-1-i)<2);disk.position.y=-d.headBodyLength/2-.001;disk.rotation.x=Math.PI/2;head.add(disk);
+      const disk=new THREE.Mesh(lens,controlled||trackWash?.continuous?face.clone():face);disk.userData.trackLens=true;disk.userData.controlledLens=controlled&&(!trackWash||Math.min(i,d.headXs.length-1-i)<2);disk.position.y=-d.headBodyLength/2-.001;disk.rotation.x=Math.PI/2;head.add(disk);
     });
   });
 }
@@ -188,10 +198,8 @@ function build() {
   const doorMat=new THREE.MeshStandardMaterial({color:0xe0e0d8,roughness:.85});
   box('侧门_照片示意',door.width-.02,door.height-.01,.025,sideS,door.height/2,.005,doorMat,entrance);
   line([[sideS-door.width/2,.01,.024],[sideS-door.width/2,door.height,.024],[sideS+door.width/2,door.height,.024],[sideS+door.width/2,.01,.024]],0x8c948a,entrance);
-  // End B stays a contour: no opaque rear wall, and no invented opening action.
-  line([[0,0,L],[0,H,L],[W,H,L],[W,0,L],[0,0,L]],0x98a18f,groups.endB,true);
-  data.ends.B.panelDivisions.forEach(x=>line([[x,0,L],[x,H,L]],0x98a18f,groups.endB,true));
-  groups.endB.name='B口_421SPACE_开合未知_仅轮廓';
+  groups.endB.scale.z=1;
+  if(!liveWalk)installBDoor(groups.endB,data,H);
   const dc=0x637460;
   line([[W+.55,0,0],[W+.55,0,L]],dc,groups.dimensions);
   for(let z=0;z<=L+.001;z+=data.tile.size*5)line([[W+.45,0,z],[W+.65,0,z]],dc,groups.dimensions);
@@ -207,7 +215,7 @@ function build() {
   roomLights={ambient,sunlight,fill};
   scene.userData={source:data.revision,measuredRoom:data.room,coordinates:'canonical depth maps to negative world Z, matching the native GLB',physicalSpotlightHeight:'above 2.95m; rail3.30m illustrative, not surveyed',note:'render lights are preview illumination, not physical fixtures'};
   walkPosition=new THREE.Vector3(W/2,eyeHeight,-.9);
-  $('#position').max=(L-.3).toFixed(1);
+  $('#position').max=(L+(data.ends.B.previewBeyondM??0)-walkBodyRadius).toFixed(1);
   $('#length-value').textContent=`${L} m`;
   $('#width-value').textContent=`约${W} m`;
 }
@@ -230,6 +238,7 @@ function fitOverview() {
   createControls();controls.target.copy(target);controls.update();
 }
 function setView(next) {
+  updateRoute('');
   $('#focus-group').value='';
   updateComparisonLink();
   view=next;inspectionFrame=null;pressed.clear();pointerStart=null;
@@ -256,7 +265,15 @@ function setView(next) {
   updateCutaway();updateLabels();
   if(walking)host.focus({preventScroll:true});
 }
-function updateWalk(){camera.position.copy(walkPosition);camera.lookAt(walkPosition.x+Math.sin(yaw)*Math.cos(pitch),eyeHeight+Math.sin(pitch),walkPosition.z+Math.cos(yaw)*Math.cos(pitch));$('#position').value=(-walkPosition.z).toFixed(1);$('#position-value').textContent=`${(-walkPosition.z).toFixed(1)} m`;updateLabels();}
+function updateWalk(){camera.position.copy(walkPosition);camera.lookAt(walkPosition.x+Math.sin(yaw)*Math.cos(pitch),eyeHeight+Math.sin(pitch),walkPosition.z+Math.cos(yaw)*Math.cos(pitch));$('#position').value=(-walkPosition.z).toFixed(1);$('#position-value').textContent=`${(-walkPosition.z).toFixed(1)} m`;updateLabels();
+  if (pillowTarget) {
+    const button = $('#walk-projection');
+    const dx=pillowTarget[0]-walkPosition.x, dz=-pillowTarget[2]-walkPosition.z;
+    const distance=Math.hypot(dx,dz);
+    const inSight=distance<4.3 && dx*Math.sin(yaw)+dz*Math.cos(yaw)>.20*distance;
+    button.hidden=!inSight && button.getAttribute('aria-pressed')!=='true';
+  }
+}
 function updateCutaway(){
   if(!walls||!camera)return;
   const cut=$('#cutaway').checked&&(view==='overview'||view==='plan');
@@ -346,6 +363,7 @@ function focusOnWork(id){
     framedInspection={focus,work};
     frameSelectedWork(focus,work);
   }
+  updateRoute('');
   $('#focus-group').value='';updateComparisonLink();
   $('#hint').textContent='拖动环看 · 滚轮缩放 · 选择另一组继续看';
   $('#status').textContent=`${trialName()} · ${catalogWorkTitle(library.items.find(w=>w.id===id),trialLayout)||'前言位置'}`;
@@ -373,16 +391,84 @@ function setGroupPose(pose, framing){
   return target;
 }
 
+// Each stop advances from A towards B. Detail and reverse views keep the current stop.
+const visitorStops = [
+  ['入口前言', 'entry-foreword', 'entry-foreword-read'],
+  ['ONCE · 开篇摄影', 'curation-entry-arrow', 'curation-opening-walk'],
+  ['横／亘', 'language-split-word', 'language-split-lower', 'language-split-side'],
+  ['一切正常 · 群山', 'curation-mountains-walk'],
+  ['更远的浪正在赶来', 'curation-far-waves-walk', 'book-far-waves-print'],
+  ['河流', 'curation-river-forward', 'curation-river-return', 'curation-river-wide'],
+  ['Growing Again', 'curation-growing-approach', 'curation-growing-title', 'curation-growing-left-pair', 'curation-growing-front', 'book-wave-verbs', 'book-moonlight'],
+  ['B口 · 影像', 'curation-vessel-end', 'pillow-margin']
+];
+function updateRoute(focusId){
+  if ($('#visitor-route').hidden) return;
+  const index = visitorStops.findIndex(([, ...views]) => views.includes(focusId));
+  const select = $('#route-stop');
+  select.selectedIndex = index + 1;
+  $('#route-back').disabled = index <= 0;
+  $('#route-next').disabled = index === visitorStops.length - 1;
+}
+function rememberVisitorFocus(id){
+  if($('#visitor-route').hidden)return;
+  const url=new URL(location.href);
+  if(id===visitorStops[0][1])url.searchParams.delete('focus');
+  else url.searchParams.set('focus',id);
+  history.replaceState(null,'',url);
+}
+function installVisitorRoute(){
+  document.body.classList.add('has-visitor-route');
+  document.title = 'AT ONCE · 姜昕宇';
+  $('.header h1 span').textContent = '摄影与空间诗歌';
+  $('#visitor-route').hidden = false;
+  $('#route-book').hidden = false;
+  $('#walk-open').hidden = false;
+  $('#realistic-open').hidden = false;
+  $('#view-menu').textContent = '审稿工具';
+  $('.focus-select span').textContent = '审稿机位';
+  $('#focus-group').setAttribute('aria-label','审稿机位');
+  const select = $('#route-stop');
+  const placeholder = new Option('选择观展站点','');
+  placeholder.disabled = true;
+  select.add(placeholder);
+  visitorStops.forEach(([title,id],index) => select.add(new Option((index+1)+' / '+visitorStops.length+'　'+title,id)));
+  const goTo=id=>{focusOnGroup(id);rememberVisitorFocus(id);};
+  select.addEventListener('change',() => goTo(select.value));
+  $('#route-back').addEventListener('click',() => goTo(visitorStops[select.selectedIndex-2][1]));
+  $('#route-next').addEventListener('click',() => goTo(visitorStops[select.selectedIndex][1]));
+}
 function offerSecondView(id){
   const cues={
     'entry-foreword':['entry-foreword-read','入口前言','走近读正文'],
     'entry-foreword-read':['entry-foreword','前言正文','退后看整面墙'],
     'language-split-word':['language-split-lower','玻璃上的“横”与墙上的“亘”','将视线放低 15 厘米'],
     'language-split-lower':['language-split-word','两个字在此处齐平','回到 1.75 米站姿'],
+    'curation-entry-arrow':['curation-opening-walk','顺着箭头看《ONCE》','看开篇摄影'],
+    'curation-river-forward':['curation-river-return','走过末一片字，在活动板旁回身。','回望读整句'],
+    'curation-river-return':['curation-river-wide','从“河流”读向“从每个人流过”。','正面看整面墙'],
+    'curation-river-wide':['curation-river-return','河流','回到板端回望'],
+    'curation-far-waves-walk':['book-far-waves-print','更远的浪正在赶来。','走近读纸上的字'],
+    'book-far-waves-print':['curation-far-waves-walk','更远的浪正在赶来。','退回墙前'],
+    'curation-growing-approach':['curation-growing-front','沿着玻璃向前走。','到对面看全组'],
+    'curation-growing-front':['curation-growing-left-pair','从左侧题名与第一幅读起。','走近看左侧两片'],
+    'curation-growing-left-pair':['curation-growing-title','左侧两片玻璃','近看题名'],
+    'curation-growing-title':['book-wave-verbs','Growing Again','走近读四个动词'],
+    'book-wave-verbs':['book-moonlight','经过最后两幅玻璃，再低头。','看地上的“波光”'],
+    'book-moonlight':['curation-vessel-end','波光，是月亮在海里的迁徙。','走向B口的影像'],
+    'curation-vessel-end':['pillow-margin','B口的电视与枕头投影','转身看枕头'],
     'curation-river-ink':['curation-river-ink-side','河流的英文灰墨','沿墙侧看'],
     'curation-river-ink-side':['curation-river-ink','河流的英文灰墨','回到正面']
   };
-  if(!cues[id])return;
+  if(id==='pillow-margin' && !$('#visitor-route').hidden){
+    const button=document.createElement('button');
+    const projector=$('#pillow-preview');
+    button.textContent=projector.textContent;
+    button.addEventListener('click',()=>projector.click());
+    $('#hint').replaceChildren(button);
+    return;
+  }
+  if(!cues[id] || !trialLayout.focusGroups.some(group => group.id === cues[id][0]))return;
   const [next,caption,label]=cues[id];
   const url=new URL(location.href);url.searchParams.set('focus',next);
   const link=document.createElement('a');link.href=url.href;link.textContent=label;
@@ -391,7 +477,8 @@ function offerSecondView(id){
     event.preventDefault();
     if(id.startsWith('entry-foreword'))moveToForewordView(next);
     else focusOnGroup(next);
-    $('#hint a')?.focus({preventScroll:true});
+    rememberVisitorFocus(next);
+    $('#hint a, #hint button')?.focus({preventScroll:true});
   });
   $('#hint').replaceChildren(document.createTextNode(caption+'　'),link);
 }
@@ -426,6 +513,7 @@ function focusOnGroup(id){
   let group=trialLayout.focusGroups.find(g=>g.id===id);
   if(!group&&id.startsWith('blank-')){const i=Number(id.split('-')[1]),blank=trialLayout.blankWallIntervals?.[i];if(blank)group={id,label:`主墙停顿${i+1} · 约${blank.length.toFixed(1)}米`,workIds:[i?'once_26':'once_20'],surfaceId:blank.surfaceId,side:'left',emptyRange:[blank.from,blank.to]};}
   if(!group)return;
+  updateRoute(id);
   $('#focus-group').value=id;updateComparisonLink(id);
   if(group.camera){
     setTrialVisible(true);inspectionFrame=null;pressed.clear();pointerStart=null;view='inspection';
@@ -468,6 +556,7 @@ function focusOnGroup(id){
   if(group.emptyRange)members=[{canonicalPosition:[.025,1.45,(group.emptyRange[0]+group.emptyRange[1])/2],layout:{outerWidth:group.emptyRange[1]-group.emptyRange[0],outerHeight:2.2,surfaceId:group.surfaceId}}];
   const selected=group.workIds.find(w=>exhibition.works.has(w));if(!selected)return;
   focusOnWork(selected);
+  updateRoute(id);
   $('#focus-group').value=id;updateComparisonLink(id);
   const targets=members.map(w=>w.canonicalPosition);
   const widths=members.map(w=>w.layout.outerWidth||w.layout.width||.6),heights=members.map(w=>w.layout.outerHeight||w.layout.height||1);
@@ -527,7 +616,107 @@ function resize(){
   }
   updateLabels();
 }
-function animate(now){raf=requestAnimationFrame(animate);const dt=Math.min((now-previousTime)/1000,.05);previousTime=now;if((view==='entry'||view==='reverse')&&!poetryEditor?.active){let forward=0,side=0;if(pressed.has('w')||pressed.has('arrowup'))forward++;if(pressed.has('s')||pressed.has('arrowdown'))forward--;if(pressed.has('d')||pressed.has('arrowright'))side++;if(pressed.has('a')||pressed.has('arrowleft'))side--;if(forward||side){const speed=(pressed.has('shift')?3:1.6)*dt/Math.max(1,Math.hypot(forward,side));const oldX=walkPosition.x,oldZ=walkPosition.z;const nextX=THREE.MathUtils.clamp(oldX+(Math.sin(yaw)*forward-Math.cos(yaw)*side)*speed,Math.max(walkBodyRadius,leftBoundaryX(-oldZ)+walkBodyRadius),data.room.width-walkBodyRadius);if(!hitsDisplay(nextX,-oldZ))walkPosition.x=nextX;const nextZ=THREE.MathUtils.clamp(oldZ+(Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed,-data.room.length+.3,-floorStartZ(walkPosition.x)-.3);if(!hitsDisplay(walkPosition.x,-nextZ))walkPosition.z=nextZ;updateWalk();}}else controls.update();poetryEditor?.update();renderer.render(scene,camera);}
+function advanceWalk(dt) {
+  const touch = touchDirections.size ? Array.from(touchDirections.values()) : [];
+  const held = (...keys) => keys.some(key => pressed.has(key) || touch.includes(key));
+  const forward = Number(held('w','arrowup')) - Number(held('s','arrowdown'));
+  const side = Number(held('d','arrowright')) - Number(held('a','arrowleft'));
+  if (!forward && !side) return;
+  const distance = (pressed.has('shift') ? 3 : 1.6)*dt;
+  // Resolve long frames in short increments so a slow device cannot step through a screen.
+  const steps = Math.max(1,Math.ceil(distance/.09));
+  const step = distance / (steps*Math.hypot(forward,side));
+  const dx = (Math.sin(yaw)*forward - Math.cos(yaw)*side)*step;
+  const dz = (Math.cos(yaw)*forward + Math.sin(yaw)*side)*step;
+  for(let i=0;i<steps;i++){
+    const nextX = THREE.MathUtils.clamp(walkPosition.x+dx,
+      Math.max(walkBodyRadius,leftBoundaryX(-walkPosition.z)+walkBodyRadius),data.room.width-walkBodyRadius);
+    if (bDoorClear(data,nextX,-walkPosition.z,walkBodyRadius) && !hitsDisplay(nextX,-walkPosition.z)) walkPosition.x = nextX;
+    const nextZ = THREE.MathUtils.clamp(walkPosition.z+dz,-(data.room.length+(data.ends.B.previewBeyondM??0))+walkBodyRadius,-floorStartZ(walkPosition.x)-walkBodyRadius);
+    if (bDoorClear(data,walkPosition.x,-nextZ,walkBodyRadius) && !hitsDisplay(walkPosition.x,-nextZ)) walkPosition.z = nextZ;
+  }
+  updateWalk();
+}
+function animate(now) {
+  raf=requestAnimationFrame(animate);
+  const dt=Math.min((now-previousTime)/1000,liveWalk ? .20 : .05);
+  previousTime=now;
+  if(realisticDialog.open || document.documentElement.classList.contains('walk-overlay-open'))return;
+  if((view==='entry'||view==='reverse')&&!poetryEditor?.active) advanceWalk(dt);
+  else controls.update();
+  poetryEditor?.update();
+  realisticLighting?.update?.(camera);
+  renderer.render(scene,camera);
+}
+
+function startLiveWalk() {
+  setView('entry');
+  // Stations follow the gallery’s A-to-B coordinates in metres, with an optional target height.
+  const stations = {
+    corridor:[2.78,2.38,2.43,10.30], entry:[.86,-.10,4.32,3.02],
+    'b-door':[2.50,28.5,2.5,33,1.65], 'opening-wall':[4.46,2.73,.03,2.73,1.59], once:[3.94,11.22,.04,9.18], glass:[1.14,28.28,4.37,24.68],
+    verbs:[2.52,22.91,4.96,22.005], media:[1.13,26.13,4.90,28.56], pillow:[3.19,27.32,.07,29.39]
+  };
+  const station = stations[new URLSearchParams(location.search).get('at')];
+  if(station){
+    const [x,z,tx,tz,targetY=eyeHeight] = station;
+    const metres = Math.max(z,floorStartZ(x)+walkBodyRadius);
+    if (!hitsDisplay(x,metres)) {
+      walkPosition.set(x,eyeHeight,-metres);
+      yaw = Math.atan2(tx-x,metres-tz);
+      pitch = Math.atan2(targetY-eyeHeight,Math.hypot(tx-x,tz-metres));
+      updateWalk();
+    }
+  }
+  const pillow = trialLayout.works.find(work=>work.projectionVideo);
+  if (pillow) {
+    pillowTarget=exhibition.focusTarget(pillow.id)?.target;
+    const button=$('#walk-projection');
+    button.addEventListener('click', async event=>{
+      button.disabled=true;
+      try {
+        const playing=await exhibition.togglePillowProjection();
+        button.textContent=playing?'暂停枕头投影':'播放枕头投影';
+        button.setAttribute('aria-pressed',String(playing));
+      } catch {
+        button.textContent='重试枕头投影';
+      } finally {
+        button.disabled=false;
+        updateWalk();
+        if(event.detail)host.focus({preventScroll:true});
+      }
+    });
+  }
+  $('#dimensions').checked=false;
+  groups.dimensions.visible=false;
+  updateWalk();
+  document.title='写实漫游 · AT ONCE';
+  const resetTouch = () => {
+    touchDirections.clear();
+    for(const button of $('#walk-pad').children)button.classList.remove('held');
+  };
+  for(const button of $('#walk-pad').children){
+    button.addEventListener('pointerdown', event => {
+      event.preventDefault();
+      button.setPointerCapture(event.pointerId);
+      touchDirections.set(event.pointerId,button.dataset.walkKey);
+      button.classList.add('held');
+    });
+    const release = event => {
+      touchDirections.delete(event.pointerId);
+      if(![...touchDirections.values()].includes(button.dataset.walkKey))button.classList.remove('held');
+    };
+    button.addEventListener('lostpointercapture',release);
+    button.addEventListener('pointerup',release);
+    button.addEventListener('pointercancel',release);
+    button.addEventListener('click',event => {
+      if(event.detail===0) {pressed.add(button.dataset.walkKey);advanceWalk(.12);pressed.delete(button.dataset.walkKey);}
+    });
+  }
+  window.addEventListener('blur',resetTouch);
+  document.addEventListener('visibilitychange',resetTouch);
+}
+
 
 
 function focusPoetryEntry(entry){
@@ -646,6 +835,24 @@ async function init(){try{
     const distance=guide.along/Math.hypot(dx,dz);
     const gx=guideWall.a[0]+dx*distance, gz=guideWall.a[1]+dz*distance;
     const [nx,nz]=guideWall.normal;
+    const glass=trialLayout.freestandingGlass;
+    const panes=glass.concat(trialLayout.poetryGlassPanels);
+    const firstEdge=Math.min(...panes.map(p=>p.z-p.width/2));
+    const lastEdge=Math.max(...panes.map(p=>p.z+p.width/2));
+    const center=(firstEdge+lastEdge)/2;
+    const titlePane=panes.find(p=>p.id==='ga-poetry-title');
+    const firstWork=glass.find(p=>p.id==='ga-01');
+    const pairCenter=(titlePane.z+firstWork.z)/2;
+    const pairX=(titlePane.x+firstWork.x)/2;
+    const pairWidth=Math.abs(titlePane.z-firstWork.z)+(firstWork.width+titlePane.width)/2;
+    trialLayout.focusGroups.push(
+      {id:'curation-growing-front',label:'Growing Again · 六幅与题名正面',
+        camera:[1.86,1.75,center],target:[4.25,1.02,center],
+        framing:{projection:'perspective',wallExtent:{center:[4.15,1.02,center],width:lastEdge-firstEdge+.38,height:2.28}}},
+      {id:'curation-growing-left-pair',label:'Growing Again · 左侧题名与01',
+        camera:[2.02,1.75,pairCenter],target:[pairX,1.04,pairCenter],
+        framing:{projection:'perspective',wallExtent:{center:[pairX,1.02,pairCenter],width:pairWidth+.18,height:2.04}}}
+    );
     trialLayout.focusGroups.unshift(
       {id:'entry-foreword',label:'AT ONCE · 入口前言',
         camera:[.90,1.75,centerZ+.98],target:[4.98,1.58,centerZ+.53],
@@ -660,16 +867,16 @@ async function init(){try{
   }
   function storeLightingChoice(){
     const url=new URL(location.href);
-    const mode=!trackWashRequested?'flat':is22&&!photoCutRequested?'wash':null;
+    const mode=!trackWashRequested?'flat':is22&&!crossFillRequested?'wash':null;
     if(mode)url.searchParams.set('lighting',mode);else url.searchParams.delete('lighting');
     history.replaceState(null,'',url);
   }
-  const cutControl=$('#photo-cut');
-  $('#photo-cut-row').hidden=!is22;
-  cutControl.checked=photoCutRequested;
-  cutControl.disabled=!trackWashRequested;
-  cutControl.addEventListener('change',()=>{
-    photoCutRequested=cutControl.checked;
+  const crossControl=$('#cross-fill');
+  $('#cross-fill-row').hidden=!is22;
+  crossControl.checked=crossFillRequested;
+  crossControl.disabled=!trackWashRequested;
+  crossControl.addEventListener('change',()=>{
+    crossFillRequested=crossControl.checked;
     updateLightStudy();storeLightingChoice();
   });
   const washControl=$('#track-wash');
@@ -680,7 +887,7 @@ async function init(){try{
     washControl.addEventListener('change',()=>{
       trackWashRequested=washControl.checked;
       updateLightStudy();
-      cutControl.disabled=!trackWashRequested;
+      crossControl.disabled=!trackWashRequested;
       storeLightingChoice();
     });
   }
@@ -694,7 +901,7 @@ async function init(){try{
   updateComparisonLink(new URLSearchParams(location.search).get('focus'));
   if(baseline){$('.header h1').firstChild.textContent='ONCE';$('.header h1 span').textContent='保留基准 · '+trialName();$('.header p').textContent='摄影与诗句的历史布置';document.title='大悦城 ONCE · '+trialName();
     const archiveNote=baseline==='21'?'保留轨道洗墙、河流首个英文片段及玻璃连续排列。':baseline==='20'?'作者调整了河流两组的位置。站姿眼高为1.60米，保留原照明和床照间距。':baseline==='19'?'河流两组位于柱廊旁，远浪使用窄黑框，终句保留中英两种下行。':baseline==='18'?'包含20组空间文字、7组手动排版和24厘米远浪纸面。':'保留这一版的位置、作品尺寸与诗句字形。';
-    $('#trial-description').innerHTML='<h3>'+trialName()+' · 历史布置</h3><p>'+archiveNote+'</p><p><a href="https://13864768492jxy-create.github.io/once-exhibition-viewer/book/" target="_blank" rel="noopener noreferrer">阅读完整诗册</a></p>'+(baseline==='20'?'<p><a href="book-study/trial20-eye.jpg">试排20视角对照</a> · <a href="?trial=19">查看试排19</a></p>':baseline==='19'?'<p><a href="book-study/trial19-overview.jpg">试排19空间总览</a> · <a href="?trial=18">查看试排18</a></p>':'');
+    $('#trial-description').innerHTML='<h3>'+trialName()+' · 历史布置</h3><p>'+archiveNote+'</p><p><a href="book/" target="_blank" rel="noopener noreferrer">阅读完整诗册</a></p>'+(baseline==='20'?'<p><a href="book-study/trial20-eye.jpg">试排20视角对照</a> · <a href="?trial=19">查看试排19</a></p>':baseline==='19'?'<p><a href="book-study/trial19-overview.jpg">试排19空间总览</a> · <a href="?trial=18">查看试排18</a></p>':'');
   }
   if(typographyCompare){
     $('.header h1 span').textContent=typographyStudy?'文字与空间 · 试读':previousTypography?'两句地诗 · 上一轮':'字体对照 · 现版';$('.header p').textContent=typographyStudy?'文字、摄影与材料 · 在走动与回望中阅读':'迎着风 / 河流 · 同视角比较';document.title='大悦城 ONCE · 文字与空间';
@@ -716,7 +923,7 @@ async function init(){try{
   for(const palette of trialLayout.environment?.finishStudies||[]){const option=document.createElement('option');option.value=palette.id;option.textContent=palette.label;$('#finish-study').append(option);}
   selectedFinishId=trialLayout.environment?.activeFinish;
   $('#finish-study').addEventListener('change',event=>applyFinish(event.target.value));
-  exhibition=await buildExhibition({scene,renderer,trackWash,layout:trialLayout,catalog:library,layoutSourceText:inputTexts[1]});
+  exhibition=await buildExhibition({scene,renderer,trackWash:liveWalk ? null : trackWash,layout:trialLayout,catalog:library,layoutSourceText:inputTexts[1]});
   addVisitorInstallation(exhibition.group,trialLayout,exhibition.collisionRects);
   applyFinish();
   const satin=installRiverInk(exhibition,data,trackWash);
@@ -733,12 +940,14 @@ async function init(){try{
     });
   }
   $('#pillow-preview').hidden=!trialLayout.works.some(w=>w.projectionVideo);
-  $('#pillow-preview').addEventListener('click',async()=>{const button=$('#pillow-preview');button.disabled=true;try{focusOnGroup('pillow-margin');const playing=await exhibition.togglePillowProjection();$('#projection-light-study').checked=playing;updateLightStudy();button.textContent=playing?'暂停枕头投影':'播放枕头投影';}catch(error){$('#status').textContent='投影预览暂未载入，请重试';}finally{button.disabled=false;}});
+  $('#pillow-preview').addEventListener('click',async()=>{const button=$('#pillow-preview');button.disabled=true;try{focusOnGroup('pillow-margin');const playing=await exhibition.togglePillowProjection();$('#projection-light-study').checked=playing;updateLightStudy();button.textContent=playing?'暂停枕头投影':'播放枕头投影';const cue=$('#hint button');if(cue){cue.textContent=button.textContent;cue.focus({preventScroll:true});}}catch(error){$('#status').textContent='投影预览暂未载入，请重试';}finally{button.disabled=false;}});
   for(const group of trialLayout.focusGroups){const option=document.createElement('option');option.value=group.id;option.textContent=group.label;option.hidden=Boolean(group.menuHidden);$('#focus-group').append(option);}
   trialLayout.blankWallIntervals?.forEach((blank,i)=>{const option=document.createElement('option');option.value=`blank-${i}`;option.textContent=`主墙停顿${i+1} · 约${blank.length.toFixed(1)}米`;$('#focus-group').append(option);});
   $('#focus-group').addEventListener('change',event=>focusOnGroup(event.target.value));
   $('#trial-on').addEventListener('click',()=>setTrialVisible(true));$('#trial-off').addEventListener('click',()=>setTrialVisible(false));
-  if(initialFocus&&trialLayout.focusGroups.some(g=>g.id===initialFocus))focusOnGroup(initialFocus);
+  if(is22 && !typographyCompare && !baseline && !liveWalk)installVisitorRoute();
+  if(liveWalk)startLiveWalk();
+  else if(initialFocus&&trialLayout.focusGroups.some(g=>g.id===initialFocus))focusOnGroup(initialFocus);
   else if(comparingCurrent)focusOnGroup(is22?'entry-foreword':'curation-opening-walk');
   else setView('overview');
   document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
@@ -747,6 +956,7 @@ async function init(){try{
   const viewMenu=$('#view-menu'),viewerControls=$('#viewer-controls');
   const setMenu=open=>{
     viewerControls.classList.toggle('menu-open',open);
+    document.body.classList.toggle('review-menu-open',open);
     viewMenu.setAttribute('aria-expanded',String(open));
   };
   viewMenu.addEventListener('click',()=>{
@@ -768,27 +978,96 @@ async function init(){try{
   viewerControls.addEventListener('click',event=>{
     if(event.target.closest('button'))closeViewMenu();
   });
+  const openRealistic = $('#realistic-open');
+  let renderFrame;
+  function dismissLighting() {
+    if (!realisticDialog.open) return;
+    realisticDialog.close();
+    realisticDialog.replaceChildren();
+    renderFrame = null;
+    setMenu(false);
+    viewMenu.focus({preventScroll:true});
+  }
+  function returnFromLighting() {
+    if (history.state?.lightingPreview) history.back();
+    else dismissLighting();
+  }
+  function showLighting(angle) {
+    if (realisticDialog.open) return;
+    pressed.clear();
+    renderFrame = document.createElement('iframe');
+    renderFrame.title = '写实光照预览';
+    renderFrame.src = openRealistic.href + '#' + angle;
+    realisticDialog.append(renderFrame);
+    realisticDialog.showModal();
+    renderFrame.focus();
+  }
+  function openLightingFromMenu(event) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !realisticDialog.showModal) return;
+    event.preventDefault();
+    const id = $('#focus-group').value;
+    let angle = 'once';
+    if (event.currentTarget === openRealistic) {
+      if (id === 'pillow-margin') angle = 'pillow';
+      else if (id === 'book-wave-verbs') angle = 'verbs';
+      else if (visitorStops[6].includes(id)) angle = 'glass';
+      else if (visitorStops[7].includes(id)) angle = 'media';
+      else if (id === 'entry-foreword-read') angle = 'entry';
+      else if (!id || id === 'entry-foreword') angle = 'corridor';
+    }
+    history.pushState({lightingPreview:angle}, '', location.href);
+    showLighting(angle);
+  }
+  openRealistic.addEventListener('click',openLightingFromMenu);
+  $('#compare-wall-light')?.addEventListener('click',openLightingFromMenu);
+  realisticDialog.addEventListener('cancel', event => {event.preventDefault();returnFromLighting();});
+  window.addEventListener('popstate', event => {
+    if (event.state?.lightingPreview) showLighting(event.state.lightingPreview);
+    else dismissLighting();
+  });
+  window.addEventListener('message', event => {
+    if (renderFrame && event.origin === location.origin && event.source === renderFrame.contentWindow && event.data === 'at-once:close-lighting') returnFromLighting();
+  });
   $('#focus-group').addEventListener('change',closeViewMenu);
   for(const id of ['close-panel','close-catalog'])$('#'+id).addEventListener('click',()=>{
     if(viewMenu.offsetWidth)requestAnimationFrame(()=>viewMenu.focus({preventScroll:true}));
   });
   for(const [id,key]of [['strips','strips'],['bars','bars'],['lighting','lighting'],['dimensions','dimensions']])$('#'+id).addEventListener('change',e=>{groups[key].visible=e.target.checked;updateLabels();});
   $('#cutaway').addEventListener('change',updateCutaway);
-  $('#position').addEventListener('input',e=>{walkPosition.z=-Number(e.target.value);updateWalk();});
+  $('#position').addEventListener('input',e=>{
+    const target=Number(e.target.value), start=-walkPosition.z;
+    const steps=Math.max(1,Math.ceil(Math.abs(target-start)/.08));
+    for(let i=1;i<=steps;i++){
+      const z=start+(target-start)*i/steps;
+      if(!bDoorClear(data,walkPosition.x,z,walkBodyRadius))break;
+      walkPosition.z=-z;
+    }
+    updateWalk();
+  });
   const canvas=renderer.domElement;
-  canvas.addEventListener('pointerdown',e=>{if(poetryEditor?.active)return;if(view==='entry'||view==='reverse'){pointerStart={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);host.focus({preventScroll:true});}});
-  canvas.addEventListener('pointermove',e=>{if(pointerStart?.id===e.pointerId){yaw-=(e.clientX-pointerStart.x)*.004;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-pointerStart.y)*.004,-1.1,1.1);pointerStart.x=e.clientX;pointerStart.y=e.clientY;updateWalk();}});
-  const stopPointer=()=>pointerStart=null;canvas.addEventListener('pointerup',stopPointer);canvas.addEventListener('pointercancel',stopPointer);
+  canvas.addEventListener('pointerdown',e=>{if(poetryEditor?.active)return;if(!pointerStart&&(view==='entry'||view==='reverse')){pointerStart={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);host.focus({preventScroll:true});}});
+  canvas.addEventListener('pointermove',e=>{if(pointerStart?.id===e.pointerId){yaw-=(e.clientX-pointerStart.x)*.004;const pitchLimit=liveWalk?1.5:1.1;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-pointerStart.y)*.004,-pitchLimit,pitchLimit);pointerStart.x=e.clientX;pointerStart.y=e.clientY;updateWalk();}});
+  const stopPointer=event=>{if(pointerStart?.id===event.pointerId)pointerStart=null;};canvas.addEventListener('pointerup',stopPointer);canvas.addEventListener('pointercancel',stopPointer);
   window.addEventListener('keydown',e=>{if(poetryEditor?.active)return;if(e.target.matches('input,button,a,select,textarea'))return;const key=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowleft','arrowdown','arrowright','shift'].includes(key)&&(view==='entry'||view==='reverse')){pressed.add(key);e.preventDefault();}if(key==='escape')panel(false);});window.addEventListener('keyup',e=>pressed.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>pressed.clear());
   new ResizeObserver(resize).observe(host);document.addEventListener('visibilitychange',()=>{pressed.clear();previousTime=performance.now();});
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#error').hidden=false;$('#error').textContent='三维画面连接中断，请刷新页面重新载入。';cancelAnimationFrame(raf);});
   installCatalog({layout:trialLayout,onInspect:focusOnWork,onFocus:focusOnGroup});
+  if(liveWalk){
+    const [{applyRealisticWalk}] = await Promise.all([import('./realistic-walk.js?v=de680453b109'),exhibition.ready]);
+    realisticLighting=await applyRealisticWalk({scene,renderer,layout:trialLayout,space:data,camera,exhibition,groups,walls,roomLights,trackWash});
+    realisticLighting?.update?.(camera);
+    renderer.render(scene,camera);
+    pressed.clear();
+    $('#walk-loading').hidden=true;
+    document.documentElement.classList.add('walk-ready');
+    host.focus({preventScroll:true});
+  }
   state.loaded=true;requestAnimationFrame(animate);
-  exhibition.ready.then(stats=>{const total=stats.loaded+stats.errors;canvas.setAttribute('data-image-load-stats',JSON.stringify({loaded:stats.loaded,errors:stats.errors,pending:stats.pending,failures:stats.failures}));if(stats.errors){$('#status').textContent=`${stats.errors}项预览暂未载入，请刷新重试`;}$('#image-status').textContent=stats.errors?`${stats.loaded}/${total} 项预览已载入`:`${stats.photos+stats.large+stats.glass+stats.videos-(trialLayout.works.some(w=>w.id==='traveler-1')?1:0)}件原作`+(trialLayout.works.some(w=>w.id==='traveler-1')?' + 旅人候选':'')+' · '+trialName();});
-  window.spaceModel={exhibition,layout:trialLayout,getState:()=>({trialVisible,exhibitionStats:exhibition.stats,loaded:state.loaded,error:state.error,view,room:data.room,tile:data.tile,camera:{position:camera.position.toArray(),target:controls.target.toArray(),projection:camera.isPerspectiveCamera?'perspective':'orthographic',lens:camera.userData.visitorLens?lensMode:null,focalMm:camera.userData.visitorLens&&lensMode!=='wide'?(lensMode==='detail'?camera.userData.visitorLens.detailMm:camera.userData.visitorLens.focalMm):null,verticalFov:camera.fov??null,aspect:camera.aspect??null},visible:{strips:groups.strips.visible,bars:groups.bars.visible,lighting:groups.lighting.visible,leftWall:walls.left.visible,rightWall:walls.right.visible},counts:{strips:groups.strips.children.length,bars:groups.bars.children.length,lightingRows:data.lighting?.rowPositions.length||0},endBStatus:data.ends.B.openingStatus,renderCalls:renderer.info.render.calls}),setView,focusOnWork,focusOnGroup,setTrialVisible,scene,data};
-  if(!baseline&&!typographyCompare){
+  exhibition.ready.then(stats=>{const total=stats.loaded+stats.errors;canvas.setAttribute('data-image-load-stats',JSON.stringify({loaded:stats.loaded,errors:stats.errors,pending:stats.pending,failures:stats.failures}));if(stats.errors){$('#image-status').setAttribute('data-load-error','');$('#status').textContent=`${stats.errors}项预览暂未载入，请刷新重试`;}$('#image-status').textContent=stats.errors?`${stats.loaded}/${total} 项预览已载入`:`${stats.photos+stats.large+stats.glass+stats.videos-(trialLayout.works.some(w=>w.id==='traveler-1')?1:0)}件原作`+(trialLayout.works.some(w=>w.id==='traveler-1')?' + 旅人候选':'')+' · '+trialName();});
+  window.spaceModel={exhibition,layout:trialLayout,getState:()=>({liveWalk,realistic:realisticLighting?.stats??null,trialVisible,exhibitionStats:exhibition.stats,loaded:state.loaded,error:state.error,view,room:data.room,tile:data.tile,camera:{position:camera.position.toArray(),target:(view==='entry'||view==='reverse'?camera.getWorldDirection(new THREE.Vector3()).add(camera.position):controls.target).toArray(),projection:camera.isPerspectiveCamera?'perspective':'orthographic',lens:camera.userData.visitorLens?lensMode:null,focalMm:camera.userData.visitorLens&&lensMode!=='wide'?(lensMode==='detail'?camera.userData.visitorLens.detailMm:camera.userData.visitorLens.focalMm):null,verticalFov:camera.fov??null,aspect:camera.aspect??null},visible:{strips:groups.strips.visible,bars:groups.bars.visible,lighting:groups.lighting.visible,leftWall:walls.left.visible,rightWall:walls.right.visible},counts:{strips:groups.strips.children.length,bars:groups.bars.children.length,lightingRows:data.lighting?.rowPositions.length||0},endBStatus:data.ends.B.openingStatus,renderCalls:renderer.info.render.calls}),setView,focusOnWork,focusOnGroup,setTrialVisible,scene,data};
+  if(!baseline&&!typographyCompare&&!liveWalk){
     poetryEditor=installPoetryEditor({exhibition,layout:trialLayout,layoutSourceText:inputTexts[1],space:data,host,getCamera:()=>camera,getControls:()=>controls,focusEntry:focusPoetryEntry,onActive:active=>{pressed.clear();pointerStart=null;if(active){setTrialVisible(true);$('#walk-controls').hidden=true;}$('#hint').textContent=active?'选中文字后拖动 · 角点等比缩放 · ⌘Z 撤销':'拖动环看 · 滚轮缩放';resize();}});
     window.spaceModel.poetryEditor=poetryEditor;$('#editor-open').disabled=false;
   }else{$('#editor-open').hidden=true;}
-}catch(error){state.error=error.message;$('#error').hidden=false;$('#error').textContent=`空间未能载入：${error.message}。请通过“打开空间模型.command”启动后访问本机地址，勿直接双击HTML文件。`;$('#status').hidden=true;console.error(error);}}
+}catch(error){state.error=error.message;$('#walk-loading').hidden=true;$('#error').hidden=false;$('#error').textContent=`空间未能载入：${error.message}。请通过“打开空间模型.command”启动后访问本机地址，勿直接双击HTML文件。`;$('#status').hidden=true;console.error(error);}}
 init();

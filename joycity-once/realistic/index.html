@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f1">
+  <title>写实光照预览 · AT ONCE</title>
+  <link rel="stylesheet" href="./gallery.css?v=6c50cd52d79e">
+</head>
+<body>
+  <header class="mast">
+    <div class="identity"><strong lang="en">AT ONCE</strong><h1>写实光照预览</h1></div>
+    <div class="gallery-actions"><a class="back" data-walk-open href="../?walk=realistic">进入写实漫游</a><a class="back" id="back" href="../"><span aria-hidden="true">←</span> 返回展厅</a></div>
+  </header>
+  <main>
+    <div class="stage">
+      <a id="enlarge" href="./images/corridor.jpg?v=9ea803a3322d" aria-label="放大当前机位">
+        <img id="main-image" src="./images/corridor.jpg?v=9ea803a3322d" alt="从 A 口沿通道轴线看向 B 口的连廊光照试算" fetchpriority="high">
+      </a>
+      <p id="status" role="status" hidden></p>
+    </div>
+    <div class="selection">
+      <nav id="angles" aria-label="选择渲染机位">
+        <a href="#corridor" data-image="./images/corridor.jpg?v=9ea803a3322d" data-focus="" data-description="从 A 口沿通道轴线看向 B 口的连廊光照试算" aria-current="true"><img src="./images/thumbs/corridor.jpg?v=f823d7f7883c" alt=""><span>连廊全景</span></a>
+        <a href="#entry" data-image="./images/entry.jpg?v=0e8c15a0520a" data-focus="entry-foreword" data-description="从 A 口看入口前言与彩色摄影墙的光照试算"><img src="./images/thumbs/entry.jpg?v=c5f90d812d3a" alt=""><span>入口前言</span></a>
+        <a href="#once" data-image="./images/once.jpg?v=092df4c46aef" data-focus="curation-opening-walk" data-description="ONCE 摄影墙的光照试算"><img src="./images/thumbs/once.jpg?v=daf7f034cc9d" alt=""><span>ONCE 摄影墙</span></a>
+        <a href="#glass" data-image="./images/glass.jpg?v=0d7572ebcd90" data-focus="curation-growing-front" data-description="沿连廊回望 Growing Again 玻璃列阵的光照试算"><img src="./images/thumbs/glass.jpg?v=ad19780918f2" alt=""><span>玻璃列阵</span></a>
+        <a href="#verbs" data-image="./images/verbs.jpg?v=e1b45f90115e" data-focus="book-wave-verbs" data-description="从玻璃近前看四个动词的光照试算"><img src="./images/thumbs/verbs.jpg?v=bd0e7883bd25" alt=""><span>透过玻璃读诗</span></a>
+        <a href="#media" data-image="./images/media.jpg?v=e61af10de027" data-focus="curation-vessel-end" data-description="侧看 B 端的墙面诗句与电视的光照试算"><img src="./images/thumbs/media.jpg?v=3d6592a9fdae" alt=""><span>B 口电视</span></a>
+        <a href="#pillow" data-image="./images/pillow.jpg?v=c080402e2141" data-focus="pillow-margin" data-description="从另一侧观看三只枕头上投影的光照试算"><img src="./images/thumbs/pillow.jpg?v=5decf4b36538" alt=""><span>枕头投影</span></a>
+      </nav>
+      <a id="open-detail" href="./images/corridor.jpg?v=9ea803a3322d">查看大图 <span aria-hidden="true">↗</span></a>
+    </div>
+    <fieldset id="light-modes" hidden>
+      <legend>同机位布光</legend>
+      <label><input type="radio" name="mode" value="wash" data-image="./images/once-wash.jpg?v=bbc864fb56a5">基础洗墙</label>
+      <label><input type="radio" name="mode" value="fill" checked>叠加跨廊补光</label>
+      <span>相机与曝光相同</span>
+    </fieldset>
+  </main>
+  <footer>离线光照试算。现场灯具的配光与照度尚未实测。</footer>
+  <dialog id="detail" aria-label="机位原尺寸大图">
+    <div class="detail-bar"><strong id="detail-title"></strong><button id="close-detail" autofocus>收起大图 <span aria-hidden="true">×</span></button></div>
+    <div id="detail-scroll" tabindex="0" aria-label="滚动查看原尺寸大图"><img id="detail-image" alt=""></div>
+  </dialog>
+  <script defer src="./walk-launch.js?v=224a7b7ed977"></script>
+  <script defer src="./gallery.js?v=949e2c5b1faf"></script>
+</body>
+</html>

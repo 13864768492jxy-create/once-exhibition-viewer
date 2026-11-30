@@ -232,15 +232,15 @@
       "surfaceId": "once-main",
       "along": 24.55,
       "centerY": 1.4,
-      "imageWidth": 1.1,
-      "imageHeight": 0.903685,
-      "outerWidth": 1.1960000000000002,
-      "outerHeight": 0.9996849999999999,
+      "imageWidth": 0.96,
+      "imageHeight": 0.7886706540613544,
+      "outerWidth": 1.056,
+      "outerHeight": 0.8846706540613544,
       "frameColor": "#242625",
       "frameFace": 0.008,
       "depth": 0.035,
       "matColor": "#ffffff",
-      "note": "新装裱试用：8毫米窄框、每边4厘米白卡；未定稿，不改变画面尺寸。"
+      "note": "1.tif 拟按原比例重喷，画面 96 × 78.87 cm。本轮各边试配 4 cm 白卡及 8 mm 框，外径约 105.6 × 88.47 cm；下单前确认。"
     },
     {
       "imageUrl": "library/spatial_once_02.jpg",
@@ -525,7 +525,8 @@
       "frameFace": 0.008,
       "depth": 0.035,
       "matColor": "#ffffff",
-      "note": "沿用上次已有外框尺寸；本轮仅试排位置。"
+      "note": "本展使用铝合金框，预览沿用原展外径；卡纸、框色及成品尺寸待实物确认。",
+      "frameMaterial": "aluminium alloy"
     },
     {
       "imageUrl": "library/spatial_once_21.jpg",
@@ -544,7 +545,8 @@
       "frameFace": 0.008,
       "depth": 0.035,
       "matColor": "#ffffff",
-      "note": "沿用上次已有外框尺寸；本轮仅试排位置。"
+      "note": "本展使用铝合金框，预览沿用原展外径；卡纸、框色及成品尺寸待实物确认。",
+      "frameMaterial": "aluminium alloy"
     },
     {
       "imageUrl": "library/spatial_once_22.jpg",
@@ -1008,7 +1010,7 @@
       ],
       "status": "candidate_user_says_likely",
       "mounting": "wall_hung_user_confirmed",
-      "note": "B端独立影像区；三个白色枕头竖挂，暂按50×75厘米及14厘米间隔。摄影于26.31米前结束，距枕头近端2.85米。网页亮度仅示意，需现场试投。"
+      "note": "B端三个白色枕头竖挂，暂按 50 × 75 cm、间隔 14 cm。摄影末框至枕头近边 1.948 m；面对 VESSEL 电视，需现场试投。"
     }
   ],
   "freestandingGlass": [
@@ -1016,57 +1018,152 @@
       "id": "ga-01",
       "catalogId": "ga-01",
       "group": "GLASS",
-      "x": 4.0584463,
-      "z": 20.9206346,
-      "yaw": 80,
+      "x": 4.24,
+      "z": 25.63,
+      "yaw": 90,
       "width": 0.7,
       "height": 1.8,
       "bottom": 0.035,
-      "note": "三段错落玻璃中的同面接缝共享夹架；尺寸与结构待现场复核。",
+      "note": "独立立板，两端各有一组边夹。尺寸与结构待现场复核。",
       "supportType": "tile-display-clamp",
       "supportPlacement": "edge",
       "imageFit": "contain",
       "sourceImageWidth": 0.6,
       "sourceImageHeight": 0.8,
-      "joinedGroup": "growing-again-bank-1",
+      "joinedGroup": "growing-again-bank-3",
       "normal": [
-        -0.984807753012208,
-        0.17364817766693041
-      ]
+        -1.0,
+        6.123233995736766e-17
+      ],
+      "imageUrl": "library/growing-1130/ga-01.png",
+      "printWindow": {
+        "source": "80x60_CMYK.tif",
+        "sourcePixels": [
+          7087,
+          9449
+        ],
+        "sourceFraction": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "fit": "proportional",
+        "sizeCm": [
+          48,
+          64
+        ],
+        "clearMarginsCm": {
+          "left": 11,
+          "right": 11,
+          "top": 26,
+          "bottom": 90
+        },
+        "texture": "ga-01.png"
+      }
     },
     {
       "id": "ga-02",
       "catalogId": "ga-02",
       "group": "GLASS",
-      "x": 4.18,
-      "z": 21.61,
-      "yaw": 80,
+      "x": 4.3225788,
+      "z": 24.5531876,
+      "yaw": 98,
       "width": 0.7,
       "height": 1.8,
       "bottom": 0.035,
-      "note": "三段错落玻璃中的同面接缝共享夹架；尺寸与结构待现场复核。",
+      "note": "连续三片玻璃，两端设边夹，片间接缝共用夹架。尺寸与结构待现场复核。",
       "supportType": "tile-display-clamp",
       "supportPlacement": "edge",
       "imageFit": "contain",
       "sourceImageWidth": 0.7,
       "sourceImageHeight": 1.2,
-      "joinedGroup": "growing-again-bank-1",
+      "joinedGroup": "growing-again-bank-2",
       "normal": [
-        -0.984807753012208,
-        0.17364817766693041
-      ]
+        -0.9902680687415704,
+        -0.13917310096006535
+      ],
+      "imageUrl": "library/growing-1130/ga-02-upper100-lower120.jpg",
+      "printWindow": {
+        "source": "120x70_CMYK.tif",
+        "sourcePixels": [
+          8268,
+          14173
+        ],
+        "sourceFraction": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "fit": "regional-vertical-scale",
+        "sizeCm": [
+          70,
+          180
+        ],
+        "clearMarginsCm": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "texture": "ga-02-upper100-lower120.jpg",
+        "verticalRemap": {
+          "sourceRows": [
+            0,
+            1984,
+            5332,
+            6330,
+            12446,
+            14173
+          ],
+          "targetCm": [
+            0.0,
+            25.463957426221576,
+            53.809385582970485,
+            77.59216255442671,
+            139.72859216255443,
+            180.0
+          ],
+          "photoBands": [
+            {
+              "index": 1,
+              "verticalScale": 1.0
+            },
+            {
+              "index": 3,
+              "verticalScale": 1.2
+            }
+          ],
+          "boundaryScales": [
+            1,
+            1,
+            1,
+            1.2,
+            1.2,
+            1
+          ],
+          "transitionFraction": 0.12,
+          "axis": "y, measured down from top; x is proportional throughout",
+          "sourcePixels": [
+            8268,
+            14173
+          ],
+          "curve": "integrated raised-cosine ramps in background; constant scale in photo bands"
+        }
+      }
     },
     {
       "id": "ga-03",
       "catalogId": "ga-03",
       "group": "GLASS",
-      "x": 4.6015537,
-      "z": 23.3906346,
-      "yaw": 100,
+      "x": 4.42,
+      "z": 23.86,
+      "yaw": 98,
       "width": 0.7,
       "height": 1.8,
       "bottom": 0.035,
-      "note": "三段错落玻璃中的同面接缝共享夹架；尺寸与结构待现场复核。",
+      "note": "连续三片玻璃，两端设边夹，片间接缝共用夹架。尺寸与结构待现场复核。",
       "supportType": "tile-display-clamp",
       "supportPlacement": "edge",
       "imageFit": "contain",
@@ -1074,21 +1171,47 @@
       "sourceImageHeight": 1.4,
       "joinedGroup": "growing-again-bank-2",
       "normal": [
-        -0.984807753012208,
-        -0.1736481776669303
-      ]
+        -0.9902680687415704,
+        -0.13917310096006535
+      ],
+      "imageUrl": "library/growing-1130/ga-03.jpg",
+      "printWindow": {
+        "source": "140x60_CMYK.tif",
+        "sourcePixels": [
+          7087,
+          16535
+        ],
+        "sourceFraction": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "fit": "stretch-full-art",
+        "sizeCm": [
+          70,
+          180
+        ],
+        "clearMarginsCm": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "texture": "ga-03.jpg"
+      }
     },
     {
       "id": "ga-04",
       "catalogId": "ga-04",
       "group": "GLASS",
-      "x": 4.48,
-      "z": 24.08,
-      "yaw": 100,
+      "x": 4.5174212,
+      "z": 23.1668124,
+      "yaw": 98,
       "width": 0.7,
       "height": 1.8,
       "bottom": 0.035,
-      "note": "三段错落玻璃中的同面接缝共享夹架；尺寸与结构待现场复核。",
+      "note": "连续三片玻璃，两端设边夹，片间接缝共用夹架。尺寸与结构待现场复核。",
       "supportType": "tile-display-clamp",
       "supportPlacement": "edge",
       "imageFit": "contain",
@@ -1096,53 +1219,131 @@
       "sourceImageHeight": 1.6,
       "joinedGroup": "growing-again-bank-2",
       "normal": [
-        -0.984807753012208,
-        -0.1736481776669303
-      ]
+        -0.9902680687415704,
+        -0.13917310096006535
+      ],
+      "imageUrl": "library/growing-1130/ga-04.jpg",
+      "printWindow": {
+        "source": "160x70_CMYK.tif",
+        "sourcePixels": [
+          8268,
+          18898
+        ],
+        "sourceFraction": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "fit": "stretch-full-art",
+        "sizeCm": [
+          70,
+          180
+        ],
+        "clearMarginsCm": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "texture": "ga-04.jpg"
+      }
     },
     {
       "id": "ga-05",
       "catalogId": "ga-05",
       "group": "GLASS",
-      "x": 4.0852479,
-      "z": 25.9243091,
-      "yaw": 81,
+      "x": 4.19,
+      "z": 21.56,
+      "yaw": 82,
       "width": 0.7,
       "height": 1.8,
       "bottom": 0.035,
-      "note": "三段错落玻璃中的同面接缝共享夹架；尺寸与结构待现场复核。",
+      "note": "连续三片玻璃，两端设边夹，片间接缝共用夹架。尺寸与结构待现场复核。",
       "supportType": "tile-display-clamp",
       "supportPlacement": "edge",
       "imageFit": "contain",
       "sourceImageWidth": 0.6,
       "sourceImageHeight": 1.65,
-      "joinedGroup": "growing-again-bank-3",
+      "joinedGroup": "growing-again-bank-1",
       "normal": [
-        -0.9876883405951378,
-        0.15643446504023092
-      ]
+        -0.9902680687415704,
+        0.13917310096006547
+      ],
+      "imageUrl": "library/growing-1130/ga-05.jpg",
+      "printWindow": {
+        "source": "165x60_CMYK.tif",
+        "sourcePixels": [
+          7087,
+          19488
+        ],
+        "sourceFraction": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "fit": "stretch-full-art",
+        "sizeCm": [
+          70,
+          180
+        ],
+        "clearMarginsCm": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "texture": "ga-05.jpg"
+      }
     },
     {
       "id": "ga-06",
       "catalogId": "ga-06",
       "group": "GLASS",
-      "x": 4.1947521,
-      "z": 26.6156909,
-      "yaw": 81,
+      "x": 4.0925788,
+      "z": 20.8668124,
+      "yaw": 82,
       "width": 0.7,
       "height": 1.8,
       "bottom": 0.035,
-      "note": "三段错落玻璃中的同面接缝共享夹架；尺寸与结构待现场复核。",
+      "note": "连续三片玻璃，两端设边夹，片间接缝共用夹架。尺寸与结构待现场复核。",
       "supportType": "tile-display-clamp",
       "supportPlacement": "edge",
       "imageFit": "contain",
       "sourceImageWidth": 0.6,
       "sourceImageHeight": 1.8,
-      "joinedGroup": "growing-again-bank-3",
+      "joinedGroup": "growing-again-bank-1",
       "normal": [
-        -0.9876883405951378,
-        0.15643446504023092
-      ]
+        -0.9902680687415704,
+        0.13917310096006547
+      ],
+      "imageUrl": "library/growing-1130/ga-06.jpg",
+      "printWindow": {
+        "source": "180x60_CMYK.tif",
+        "sourcePixels": [
+          7087,
+          21260
+        ],
+        "sourceFraction": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "fit": "stretch-full-art",
+        "sizeCm": [
+          70,
+          180
+        ],
+        "clearMarginsCm": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "texture": "ga-06.jpg"
+      }
     }
   ],
   "poems": [
@@ -1681,11 +1882,11 @@
       "text": "礁石沉默，\n群岛浮出黑暗。",
       "surface": "wall",
       "position": [
-        4.3426894,
+        4.2715769,
         0.9931246148073174,
-        24.766587
+        22.2554144
       ],
-      "rotationY": -100,
+      "rotationY": -82,
       "fontFamily": "authored-book-20261116",
       "weight": 400,
       "fontWidthScale": 1,
@@ -1719,8 +1920,8 @@
       "text": "它聚拢，它抬升，它倾覆，它盘旋。\nit overturns,",
       "position": [
         4.967,
-        2.36,
-        25.36
+        1.8127451854606602,
+        22.005024937197277
       ],
       "fontSize": 0.05069599445389405,
       "width": 0.96,
@@ -1734,7 +1935,7 @@
       "color": "#161616",
       "letterSpacing": 0,
       "rotationInPlane": 0,
-      "typographyNote": "保留诗册第26页的字形、字重、斜度与间距。四个动作落在 Growing Again 原白墙，越过第二、第三列玻璃的交接，从礁石句接向夜空。",
+      "typographyNote": "保留诗册第26页原字形。依作者手调落在05和透明诗板后方的白墙。",
       "rasterOverride": {
         "path": "assets/typography/book-20261116/waves.png",
         "sourceSVG": "assets/typography/book-20261116/waves.svg",
@@ -1745,7 +1946,7 @@
         "localCenterY": 0.0
       },
       "preserveAuthoredInk": true,
-      "note": "保留诗册第26页的字形、字重、斜度与间距。四个动作落在 Growing Again 原白墙，越过第二、第三列玻璃的交接，从礁石句接向夜空。",
+      "note": "保留诗册第26页原字形。依作者手调落在05和透明诗板后方的白墙。",
       "sourceBookPage": 26,
       "sourceBookPages": [
         26
@@ -1756,8 +1957,8 @@
       "text": "夜空向海面缓缓倾斜，\n群星随波浪起伏。",
       "position": [
         4.967,
-        2.273400813644476,
-        27.20649628407632
+        1.256675942026847,
+        27.68625813106007
       ],
       "fontSize": 0.0697753025286764,
       "width": 0.7522651933701657,
@@ -1794,7 +1995,7 @@
       "position": [
         2.3,
         0.009,
-        26.65
+        27.48
       ],
       "fontSize": 0.139529625358705,
       "width": 0.958252427184466,
@@ -1883,31 +2084,31 @@
     },
     {
       "id": "glass-growing",
-      "text": "Growing\nAgain",
+      "text": "GROWING\nAGAIN",
       "surface": "wall",
       "position": [
-        4.2857968,
+        4.204,
         0.935,
-        22.3021438
+        26.63
       ],
-      "rotationY": -80,
-      "fontFamily": "Baskerville Regular / Semibold Italic",
+      "rotationY": -90,
+      "fontFamily": "Growing Again · custom capitals",
       "weight": 400,
       "fontWidthScale": 1,
       "fontSize": 0.19,
       "width": 0.6,
       "lineHeight": 1.1,
       "align": "left",
-      "color": "#42483F",
+      "color": "#29312d",
       "glassPanelId": "ga-poetry-title",
-      "note": "Growing 用正体展开，Again 用收紧的半粗斜体向右接续。两行按墨迹右缘对齐，在原玻璃留出左下空白。",
+      "note": "Two scales。GROWING 字高 76 mm，在玻璃左上方；AGAIN 字高 43 mm，在其右下方。两级字共用一套字形，间隔一段透明玻璃。",
       "letterSpacing": 0,
       "rotationInPlane": 0,
-      "typographyNote": "Growing 用正体展开，Again 用收紧的半粗斜体向右接续。两行按墨迹右缘对齐，在原玻璃留出左下空白。",
+      "typographyNote": "Two scales。GROWING 字高 76 mm，在玻璃左上方；AGAIN 字高 43 mm，在其右下方。两级字共用一套字形，间隔一段透明玻璃。",
       "rasterOverride": {
-        "path": "site/poetry/trial22/glass-growing-r8.png",
-        "sourceSVG": "site/poetry/trial22/glass-growing-r8.svg",
-        "sha256": "54025676610f739cb85697fa4c4414b1ac16c2be245f397a8ac00851b2b211b0",
+        "path": "site/poetry/trial22/glass-growing-standalone.png",
+        "sourceSVG": "site/poetry/trial22/glass-growing-standalone.svg",
+        "sha256": "f566a2b33b392a33bf4a773810872d798904c77b56d187f21d057111968b77cb",
         "physicalWidth": 0.6,
         "physicalHeight": 1.54,
         "localCenterX": 0,
@@ -1923,12 +2124,12 @@
       "camera": [
         2.3,
         2.4,
-        26.65
+        27.48
       ],
       "target": [
         2.3,
         0,
-        26.65
+        27.48
       ],
       "cameraUp": [
         0,
@@ -1947,23 +2148,23 @@
       "camera": [
         2.55,
         1.75,
-        25.23
+        22.92502493719728
       ],
       "target": [
         4.967,
-        2.13,
-        25.36
+        1.8127451854606602,
+        22.005024937197277
       ],
       "portrait": {
         "camera": [
-          2.26,
+          2.3,
           1.75,
-          25.32
+          22.92502493719728
         ],
         "target": [
           4.967,
-          2.2,
-          25.36
+          1.8127451854606602,
+          22.005024937197277
         ]
       },
       "framing": {
@@ -1976,26 +2177,26 @@
       "camera": [
         2.9,
         1.75,
-        27.049996284076318
+        27.536258131060073
       ],
       "target": [
         4.967,
-        2.223400813644476,
-        27.20649628407632
+        1.256675942026847,
+        27.68625813106007
       ],
       "framing": {
         "projection": "perspective"
       },
       "portrait": {
         "camera": [
-          2.3,
+          2.65,
           1.75,
-          27.049996284076318
+          27.536258131060073
         ],
         "target": [
           4.967,
-          2.223400813644476,
-          27.20649628407632
+          1.256675942026847,
+          27.68625813106007
         ]
       }
     },
@@ -2162,14 +2363,14 @@
       "id": "book-glass",
       "label": "玻璃 · 海水与Growing Again",
       "camera": [
-        1.56,
+        2.17,
         1.75,
-        24.05
+        22.29
       ],
       "target": [
-        4.32,
-        1.12,
-        23.48
+        4.28,
+        1.0,
+        22.26
       ],
       "framing": {
         "projection": "orthographic",
@@ -2443,14 +2644,14 @@
       "id": "curation-growing-title",
       "label": "Growing Again · 玻璃题名",
       "camera": [
-        2.36,
+        2.28,
         1.75,
-        22.42
+        26.6
       ],
       "target": [
-        4.26,
+        4.22,
         1.22,
-        22.36
+        26.63
       ],
       "framing": {
         "projection": "perspective"
@@ -2508,7 +2709,7 @@
       }
     }
   ],
-  "framingAssumption": "已有14幅沿用旧外框；17幅新框临时按每边4cm白卡＋8mm窄黑框，均为试排，未定制作。",
+  "framingAssumption": "ONCE 在展 30 幅。14 幅以原有外框尺寸试排，其中 20、21 本展使用铝合金框；其余 16 幅暂按各边 4 cm 白卡及 8 mm 窄框试配。实际制作尺寸以逐件确认为准。",
   "notes": [
     "03与04各向外8厘米，框间留111厘米，群山与句尾两边同时多出8厘米。",
     "字块宽40厘米，原稿细框和框外逗号等比缩小；整句落在既有左长墙、玻璃靠A口的一侧。",
@@ -2706,7 +2907,7 @@
       {
         "id": "ga05",
         "x": 2.92,
-        "z": 26.1
+        "z": 21.56
       }
     ]
   },
@@ -2731,7 +2932,16 @@
     },
     {
       "id": "growing-again-bank-3",
-      "supportType": "shared-seam-clamp",
+      "supportType": "independent-edge-clamp",
+      "supportTube": 0.03,
+      "supportDepth": 0.52,
+      "supportHeight": 0.42,
+      "supportEdgeClearance": 0.002,
+      "status": "illustrative_unmeasured"
+    },
+    {
+      "id": "growing-again-bank-4",
+      "supportType": "independent-edge-clamp",
       "supportTube": 0.03,
       "supportDepth": 0.52,
       "supportHeight": 0.42,
@@ -2742,42 +2952,42 @@
   "poetryGlassPanels": [
     {
       "id": "ga-poetry-title",
-      "joinedGroup": "growing-again-bank-1",
-      "x": 4.3015537,
-      "z": 22.2993654,
-      "yaw": 80,
+      "joinedGroup": "growing-again-bank-4",
+      "x": 4.22,
+      "z": 26.63,
+      "yaw": 90,
       "width": 0.7,
       "height": 1.8,
       "bottom": 0.035,
       "viewingNormal": [
-        -0.984807753012208,
-        0.17364817766693041
+        -1.0,
+        6.123233995736766e-17
       ],
       "role": "transparent_poetry_panel_not_artwork",
-      "note": "三段错落玻璃中的同面接缝共享夹架；尺寸与结构待现场复核。",
+      "note": "独立立板，两端各有一组边夹。尺寸与结构待现场复核。",
       "normal": [
-        -0.984807753012208,
-        0.17364817766693041
+        -1.0,
+        6.123233995736766e-17
       ]
     },
     {
       "id": "ga-poetry-sea",
-      "joinedGroup": "growing-again-bank-2",
-      "x": 4.3584463,
-      "z": 24.7693654,
-      "yaw": 100,
+      "joinedGroup": "growing-again-bank-1",
+      "x": 4.2874212,
+      "z": 22.2531876,
+      "yaw": 82,
       "width": 0.7,
       "height": 1.8,
       "bottom": 0.035,
       "viewingNormal": [
-        -0.984807753012208,
-        -0.1736481776669303
+        -0.9902680687415704,
+        0.13917310096006547
       ],
       "role": "transparent_poetry_panel_not_artwork",
-      "note": "三段错落玻璃中的同面接缝共享夹架；尺寸与结构待现场复核。",
+      "note": "连续三片玻璃，两端设边夹，片间接缝共用夹架。尺寸与结构待现场复核。",
       "normal": [
-        -0.984807753012208,
-        -0.1736481776669303
+        -0.9902680687415704,
+        0.13917310096006547
       ]
     }
   ],
@@ -2925,7 +3135,7 @@
       "28米之后两侧不挂摄影，关闭朝向枕头和屏幕的射灯，通行照明独立保留。",
       "最后摄影框边26.562m，枕头近边28.510m，间隔1.948m；28m后仍不挂摄影。枕头远边距B端0.91m。",
       "白墙材质不变，网页变暗是可关闭的照明示意，不是深色涂料。",
-      "VESSEL与旅人错开纵向位置，电视亮度及声场仍需现场调试；不得遮挡B口。"
+      "VESSEL 屏幕与旅人枕头在两侧墙面相对，沿廊中心相差约 9 mm。现场联调屏幕亮度、投影黑位和声场，留足 B 口通行空间。"
     ],
     "onceLightingRevision": "20261119-r6",
     "photoFraming": {
@@ -2970,16 +3180,16 @@
             -0.115778
           ],
           "apertureM": [
-            1.1635,
-            0.9671
+            1.0235,
+            0.8521
           ],
           "penumbraM": 0.0113,
-          "relativeOutput": 1.933,
-          "paperGain": 0.874,
-          "rimGain": 0.8129,
+          "relativeOutput": 1.89,
+          "paperGain": 0.8621,
+          "rimGain": 0.8017,
           "spillRadiiM": [
-            1.034,
-            0.92
+            0.96,
+            0.863
           ],
           "spillOffsetM": [
             0.016,
@@ -4104,13 +4314,23 @@
     }
   ],
   "growingAgainAreaStudy": {
-    "configuration": "three offset banks on original white wall",
+    "configuration": "two independent leading panes followed by two three-pane banks on the white wall",
     "paneWidth": 0.7,
     "paneHeight": 1.8,
     "order": [
+      "ga-06",
+      "ga-05",
+      "ga-poetry-sea",
+      "ga-04",
+      "ga-03",
+      "ga-02",
+      "ga-01",
+      "ga-poetry-title"
+    ],
+    "frontLeftToRight": [
+      "ga-poetry-title",
       "ga-01",
       "ga-02",
-      "ga-poetry-title",
       "ga-03",
       "ga-04",
       "ga-poetry-sea",
@@ -4120,7 +4340,8 @@
     "bankLengths": [
       2.1,
       2.1,
-      1.4
+      0.7,
+      0.7
     ],
     "colourField": false,
     "physicalResizing": false
@@ -5039,13 +5260,36 @@
       "artistPositionsSHA": "18ec324d7d007ff7a201242d345bb3adb74df34dd36012203282e84472886e00",
       "resetPreviousEditionIds": [
         "waves"
-      ]
+      ],
+      "resetIndependentTitleIds": [
+        "glass-growing"
+      ],
+      "secondAuthorOffsets": {
+        "waves": {
+          "u": 3.3549750628027226,
+          "v": -0.5472548145393397,
+          "scale": 1
+        },
+        "night-sky": {
+          "u": -0.47976184698375235,
+          "v": -1.016724871617629,
+          "scale": 1
+        }
+      }
     },
     "artistArrangement": {
       "sourceLayoutSHA256": "e90a6d26372d33f4894b2b11c295846f693f5f9167912743ae0f041b1f92f4d4",
       "draftSHA256": "26bb73876ebe8745a6df304e1a300bd5ee329cc2db504935fe1bae0c6b5199f3",
       "affectedPoemIds": [
         "river-each",
+        "night-sky"
+      ]
+    },
+    "secondArtistArrangement": {
+      "sourceLayoutSHA256": "63eac1aab9d30389bf92483a61a8086d88c48622cb28557a67dd6bf01b385ab1",
+      "draftSHA256": "dfdfb3b9627167c67b918bea231f827dfeee3ff11c0c1a9d2a0a52a2c74a3152",
+      "affectedPoemIds": [
+        "waves",
         "night-sky"
       ]
     }
@@ -5237,7 +5481,7 @@
     },
     "notes": [
       "IMG_5749／5713：环底、折回的单杆箭头。A口进入后的左墙边，朝向 ONCE 的第一组摄影，顺墙指向 B 口。",
-      "参照 IMG_5865–5867。独立拉丝银圆盘直径 200 毫米，银色立柱直径 25 毫米，白线中心距地 25 厘米。Growing Again 三段玻璃前共用一条直线，两端敞开；三个枕头正前方由两根立柱拉一道线。",
+      "参照 IMG_5865–5867。独立拉丝银圆盘直径 200 毫米，银色立柱直径 25 毫米，白线中心距地 25 厘米。Growing Again 两组连续玻璃和两片独立玻璃前共用一条直线，两端敞开；三个枕头正前方由两根立柱拉一道线。",
       "制作前需场馆用实样复核细绳可见性、底盘稳定、玻璃支撑、消防及现场有效净宽。"
     ],
     "components": [
@@ -7337,7 +7581,7 @@
         "once_17"
       ],
       "centerY": 0.846286,
-      "along": 23.6415
+      "along": 23.7115
     },
     {
       "id": "rooms",
@@ -7378,7 +7622,7 @@
       "title": "Growing Again",
       "surfaceId": "other-main",
       "width": 0.261,
-      "height": 0.159,
+      "height": 0.164,
       "imageUrl": "wall-guide/glass.png",
       "members": [
         "ga-01",
@@ -7388,8 +7632,8 @@
         "ga-05",
         "ga-06"
       ],
-      "centerY": 0.836786,
-      "along": 18.977441
+      "centerY": 0.834286,
+      "along": 18.921708
     },
     {
       "id": "vessel",

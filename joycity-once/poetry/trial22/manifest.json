@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "revision": "20261119-trial22",
-  "sourceLayoutSHA256": "d0b69742cae7c0d025a37a71956858d0acd50b8d898c1f8fbdb3b3ec232da7ab",
+  "sourceLayoutSHA256": "6ab83fc2970127696003079cef5a9cbdd88ceb9ab8c54de574ba0e1886146859",
   "imagePathBase": "poetry/trial22",
   "units": "metres",
   "colorSpace": "sRGB",
@@ -394,7 +394,7 @@
     },
     {
       "id": "glass-growing",
-      "imageUrl": "glass-growing-r8.png",
+      "imageUrl": "glass-growing-standalone.png",
       "physicalWidth": 0.6,
       "physicalHeight": 1.54,
       "localCenterX": 0,
@@ -403,14 +403,14 @@
       "effectiveFontSize": 0.19,
       "fontWidthScale": 1,
       "uniformContainScale": 1,
-      "fontFamily": "Baskerville Regular / Semibold Italic",
+      "fontFamily": "Growing Again · custom capitals",
       "fontWeight": 400,
       "glyphMode": "fill",
-      "sha256": "54025676610f739cb85697fa4c4414b1ac16c2be245f397a8ac00851b2b211b0",
-      "text": "Growing\nAgain",
+      "sha256": "f566a2b33b392a33bf4a773810872d798904c77b56d187f21d057111968b77cb",
+      "text": "GROWING\nAGAIN",
       "rasterOrigin": "authored-override",
       "alphaPreservedByteForByte": false,
-      "vectorUrl": "glass-growing-r8.svg",
+      "vectorUrl": "glass-growing-standalone.svg",
       "retainedGlyphsUnchanged": false
     },
     {

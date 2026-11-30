@@ -74,3 +74,27 @@ export function photographColumn(wall, along, height, parameters, neighbors) {
   }
   return {mask:Math.round(255*mask), values};
 }
+
+// The active installation uses the six heads on each existing transverse rail.
+// These angles and relative powers follow source/realistic_gallery_lighting.py.
+// No dimensions or positions of individual photographs enter the lighting field.
+export function continuousTrackHead(space, rowIndex, columnIndex) {
+  const {lighting, room} = space;
+  const x = lighting.headXs[columnIndex];
+  const z = lighting.rowPositions[rowIndex];
+  const left = x < room.width / 2;
+  const edge = Math.min(columnIndex, lighting.headXs.length - 1 - columnIndex);
+  const crossFill = edge === 0, aisle = edge === 1;
+  const role = crossFill ? 'cross' : aisle ? 'aisle' : 'wall';
+  const targetX = crossFill ? (left ? room.width : 0)
+    : aisle ? room.width / 2 + (left ? -.37 : .37) : (left ? 0 : room.width);
+  const targetY = crossFill ? 1.48 : aisle ? 0 : 1.28;
+  const dz = aisle ? 0 : left ? .32 : -.32;
+  const aim = new THREE.Vector3(targetX - x, targetY - (lighting.railHeight - .15), dz).normalize();
+  const active = !crossFill || ((rowIndex + 1) % 2 === (left ? 0 : 1) && z < 27);
+  const fadeAtB = THREE.MathUtils.clamp((z - 26.4) / 3.2, 0, 1);
+  const power = (crossFill ? 86 : aisle ? 68 : 157) / 70 * (1 - fadeAtB * (aisle ? .16 : .31));
+  const halfAngle = THREE.MathUtils.degToRad((crossFill ? 60 : aisle ? 94 : 78) / 2);
+  return {x, z, aim, role, power: active ? power : 0,
+    outerCos: Math.cos(halfAngle), innerCos: Math.cos(halfAngle * .34)};
+}

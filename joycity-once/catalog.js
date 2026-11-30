@@ -2,7 +2,12 @@ const get=id=>document.getElementById(id);
 let library=null;
 let currentLayout=null,inspectWork=null,inspectGroup=null;
 function placementFor(id){return currentLayout?.works.find(w=>w.catalogId===id)||currentLayout?.freestandingGlass.find(w=>w.catalogId===id);}
-function displayDimensions(work){const p=placementFor(work.id);return p?.joinedGroup?`玻璃板 ${Math.round(p.width*100)} × ${Math.round(p.height*100)} cm · 当前试排`:work.dimensions;}
+function displayDimensions(work){
+  const p=placementFor(work.id);
+  if(work.group==='glass' && p?.width && p?.height)return `玻璃板 ${Math.round(p.width*100)} × ${Math.round(p.height*100)} cm · 当前试排`;
+  if(currentLayout?.revision.endsWith('trial22') && work.proposedDimensions)return '本展'+work.proposedDimensions;
+  return work.dimensions;
+}
 const groups={all:'全部',once:'ONCE摄影',glass:'玻璃板',large:'大尺幅',performance:'VESSEL',traveler:'旅人（候选）',poetry:'空间诗歌'};
 export function catalogWorkTitle(work,layout){
   if(work?.group!=='once'||!layout?.revision?.endsWith('trial22'))return work?.title;
@@ -21,14 +26,19 @@ const poemFocusIds={
 function renderPoetry(){
   const target=get('catalog-poetry');target.replaceChildren();
   target.append(node('h3','','空间诗歌 · 选读'),node('p','','以下是当前展厅中的文字选段，点击可在空间中查看；完整诗作的分行与翻页见诗册。'));
-  const book=node('a','','阅读完整诗册');book.href='https://13864768492jxy-create.github.io/once-exhibition-viewer/book/';book.target='_blank';book.rel='noopener noreferrer';
+  const book=node('a','','阅读完整诗册');book.href='book/';book.target='_blank';book.rel='noopener noreferrer';
   const bookLine=node('p');bookLine.append(book);target.append(bookLine);
   const poems=new Map((currentLayout?.poems||[]).map(p=>[p.id,p]));
   const focusIds=new Set((currentLayout?.focusGroups||[]).map(g=>g.id));
   const positions=/trial(?:20|21)$/.test(currentLayout?.revision)?{
     ...poemFocusIds,world:'curation-world',river:'curation-river-wide','river-through':'curation-river-return',
     ending:'curation-ending-walk',...(/trial21$/.test(currentLayout.revision)?{mountains:'curation-mountains-walk','mountains-open':'curation-mountains-walk'}:{})
-  }:poemFocusIds;
+  } : currentLayout?.revision.endsWith('trial22') ? {
+    ...poemFocusIds, world:'curation-world', river:'curation-river-forward',
+    'river-through':'curation-river-return', 'river-each':'curation-river-wide',
+    waves:'book-wave-verbs', 'glass-growing':'curation-growing-title',
+    ending:'curation-ending-walk', mountains:'curation-mountains-walk', 'mountains-open':'curation-mountains-walk'
+  } : poemFocusIds;
   const listed=new Set();
   function appendList(parent,records){
     const list=node('ul');
@@ -57,7 +67,33 @@ function showDetail(work){
   if(work.video){const video=node('video','catalog-large');video.src=work.video;video.poster=work.image;video.controls=true;video.preload='metadata';video.playsInline=true;video.setAttribute('aria-label',work.title+' 原装置记录预览');target.append(video);}
   else{const img=node('img','catalog-large');img.src=work.detailImage||work.image;img.alt=work.title;target.append(img);}
   const placement=placementFor(work.id);
-  for(const text of [placement?.joinedGroup?displayDimensions(work):null,work.dimensions,work.dimensionNote,work.medium,placement?.joinedGroup?(currentLayout.poetryGlassPanels?.length?'六件作品与两块透明诗板并列，整排560 × 180 cm；原图比例保留，未印区透明。':'六块作品玻璃边对边并列，整组420 × 180 cm；保留原图比例，余区透明。'):work.presentation,placement?'位置：当前空间试排，可继续调整':'位置：待布置',placement?.note].filter(Boolean))target.append(node('p','',text));
+  const current=currentLayout?.revision.endsWith('trial22');
+  const revisedSize=current && work.proposedDimensions;
+  const glass=work.group==='glass' && placement?.width && placement?.height;
+  const sizeLines=revisedSize ? [displayDimensions(work),'原展'+work.dimensions] : [glass ? displayDimensions(work) : null,current && placement?.printWindow ? '原稿'+work.dimensions : work.dimensions,work.dimensionNote];
+  const revisedPresentation=current && work.proposedPresentation;
+  let presentation=revisedPresentation ? (placement?.note || work.proposedPresentation) : work.presentation;
+  if(glass){
+    if(current){
+      const print=placement.printWindow;
+      let printArea='';
+      if(print?.clearMarginsCm){
+        const {left,right,top,bottom}=print.clearMarginsCm;
+        let fit='。整幅原图按玻璃宽高铺满。';
+        if(left||right||top||bottom)fit=`。透明留边为左 ${left}、右 ${right}、上 ${top}、下 ${bottom} cm。`;
+        if(print.fit==='protected-photos-background-stretch')fit='。上下两处摄影画面保留原比例，背景分段延展。';
+        if(print.fit==='regional-vertical-scale'){
+          const lower=print.verticalRemap?.photoBands?.find(band=>band.index===3);
+          if(lower)fit=`。上部小照片保留原比例，下方横幅照片纵向放大至 ${lower.verticalScale.toFixed(2)} 倍，其余高度由背景承接。`;
+        }
+        printArea=`本幅印区 ${print.sizeCm[0]} × ${print.sizeCm[1]} cm`+fit;
+      }
+      presentation='面对展墙，从左向右依次是独立的题名与 01、接续的 02 至 04，以及诗句与 05、06。'+printArea;
+    }
+    else presentation=currentLayout.poetryGlassPanels?.length?'六件作品与两块透明诗板并列，整排560 × 180 cm；原图比例保留，未印区透明。':'六块作品玻璃边对边并列，整组420 × 180 cm；保留原图比例，余区透明。';
+  }
+  const detailLines=[...sizeLines,work.medium,presentation,placement?'位置：当前空间试排，可继续调整':'位置：待布置',revisedPresentation ? null : placement?.note];
+  for(const text of detailLines.filter(Boolean))target.append(node('p','',text));
   if(placement&&inspectWork){const inspect=node('button','inspect-work','在空间中查看');inspect.type='button';inspect.addEventListener('click',()=>inspectWork(placement.id));target.append(inspect);}
   get('catalog-list').hidden=true;get('catalog-filter').hidden=true;target.hidden=false;get('catalog-panel').scrollTop=0;back.focus({preventScroll:true});
 }

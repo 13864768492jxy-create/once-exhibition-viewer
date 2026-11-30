@@ -5,17 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eeede9">
   <title>AT ONCE · 连廊试排22</title>
-  <link rel="stylesheet" href="style.css?v=20261118-trial20-eye">
+  <link rel="stylesheet" href="style.css?v=2bc8dcaf9414">
   <link rel="stylesheet" href="poetry-editor.css?v=20261117-editor2">
+  <script>if(new URLSearchParams(location.search).get('walk')==='realistic')document.documentElement.classList.add('realistic-walk');</script>
+  <script defer src="realistic/walk-launch.js?v=224a7b7ed977"></script>
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body>
   <header class="header">
     <div><h1>AT ONCE<span>摄影与空间诗歌 · 试排22</span></h1><p>左长墙开篇 · 右侧转向 · 回到左墙</p></div>
-    <div class="header-actions"><button id="view-menu" aria-controls="viewer-controls" aria-expanded="false">观看菜单</button><button id="editor-open" aria-expanded="false" aria-controls="poetry-editor" disabled>文字试排</button><div class="measurements" aria-label="空间尺寸与当前估值"><strong id="length-value">31.2 m</strong><span>右墙</span><strong id="width-value">约5 m</strong><span>宽</span><strong>2.95 m</strong><span>墙高</span></div></div>
+    <div class="header-actions"><a data-walk-open id="walk-open" href="?walk=realistic" hidden>写实漫游</a><a id="route-book" href="book/" hidden>读诗册</a><button id="view-menu" aria-controls="viewer-controls" aria-expanded="false">观看菜单</button><button id="editor-open" aria-expanded="false" aria-controls="poetry-editor" disabled>文字试排</button><div class="measurements" aria-label="空间尺寸与当前估值"><strong id="length-value">31.2 m</strong><span>右墙</span><strong id="width-value">约5 m</strong><span>宽</span><strong>2.95 m</strong><span>墙高</span></div></div>
   </header>
+  <header class="walk-bar"><div><strong lang="en">AT ONCE</strong><span>写实漫游</span></div><a data-walk-exit href="./">退出漫游</a></header>
   <main id="workspace">
     <div id="canvas-host" tabindex="0" role="region" aria-label="三维空间。整体视图可以拖动旋转；人眼视图可以使用方向键行走。"></div>
+    <div id="walk-loading" class="walk-only" role="status">正在载入展厅与光照…</div>
+    <button type="button" id="walk-projection" class="walk-only" aria-pressed="false" hidden>播放枕头投影</button>
+    <div id="walk-pad" class="walk-only" role="group" aria-label="按住箭头移动">
+      <button type="button" data-walk-key="w" aria-label="前进">↑</button>
+      <button type="button" data-walk-key="a" aria-label="向左平移">←</button>
+      <button type="button" data-walk-key="s" aria-label="后退">↓</button>
+      <button type="button" data-walk-key="d" aria-label="向右平移">→</button>
+    </div>
     <div class="viewer-controls" id="viewer-controls">
     <nav class="views" aria-label="模型视角">
       <button data-view="overview" aria-pressed="true">整体</button>
@@ -30,6 +41,7 @@
       <button id="pillow-preview" hidden>播放枕头投影</button>
     </div>
     <button id="details-button" aria-expanded="false" aria-controls="details-panel">预览设置</button>
+    <a id="realistic-open" href="realistic/?v=20261130-softwash" hidden>写实光照预览</a>
     <button id="catalog-button" aria-expanded="false" aria-controls="catalog-panel">作品库</button>
     </div>
     <aside id="catalog-panel" hidden aria-label="试排作品库">
@@ -48,16 +60,16 @@
       <p id="lens-note" class="panel-intro">站姿眼高 1.75 m。自然视角按全画幅折算，步行 30 mm，停看 35 mm。</p>
       <section id="trial-description">
         <h3>AT ONCE · 展名试稿</h3>
-        <p>入口前言与区域展签直接上墙。Growing Again 分三段前后错开，六幅玻璃图像面向白墙前的通行带。</p>
-        <p><a href="wall-guide/ONCE-wall-sheets.pdf?v=20261119-trial22-light-r6">前言与双语展签原大稿</a> · <a href="book-study/trial22-framing.jpg?v=20261119-trial22-light-r6">同站位切光对照</a> · <a href="wall-guide/ONCE-poster.pdf?v=20261119-trial22-light-r6">查看海报试稿</a> · <a href="https://13864768492jxy-create.github.io/once-exhibition-viewer/book/">阅读诗册</a></p>
+        <p>入口前言与区域展签直接上墙。面对 Growing Again，左侧的题名与 01 各占一片玻璃。02 至 04 接在右侧，再往右是诗句与 05、06。</p>
+        <p><a href="wall-guide/ONCE-wall-sheets.pdf?v=20261130-growing-sequence">前言与双语展签原大稿</a> · <a id="compare-wall-light" href="realistic/?v=20261130-softwash#once">同机位布光对照</a> · <a href="wall-guide/ONCE-poster.pdf?v=20261130-growing-sequence">查看海报试稿</a> · <a href="book/">阅读诗册</a></p>
       </section>
       <p class="panel-intro">从A口朝B口看，右侧较短墙可用长31.2米，左墙更长，增量待测。可用墙高2.95米。用户最新判断净宽接近5米，当前暂按5.0米试排，精确净宽待测。射灯高于2.95米，本稿轨层暂用3.30米示意，实际标高和总数待测。</p>
       <fieldset><legend>显示图层</legend>
         <label><input type="checkbox" id="cutaway" checked>剖开近侧墙</label>
         <label><input type="checkbox" id="strips" checked>地面金属线（局部示意）</label>
         <label><input type="checkbox" id="bars" checked>顶部交叉横杆</label>
-        <label id="track-wash-row" hidden><input type="checkbox" id="track-wash" checked>轨道洗墙光</label>
-        <label id="photo-cut-row" hidden><input type="checkbox" id="photo-cut" checked>《后知后觉》画框切光</label>
+        <label id="track-wash-row" hidden><input type="checkbox" id="track-wash" checked>轨道洗墙与通行照明</label>
+        <label id="cross-fill-row" hidden><input type="checkbox" id="cross-fill" checked>跨廊补光</label>
         <label id="satin-ink-row" hidden><input type="checkbox" id="satin-ink" checked>河流英文 · 缎面灰墨试样</label>
         <label id="projection-light-row"><input type="checkbox" id="projection-light-study">B端控光示意（非实测）</label>
         <label><input type="checkbox" id="lighting" checked>上层轨道射灯（点位待测）</label>
@@ -69,9 +81,9 @@
       <p id="finish-note" class="panel-intro"></p>
       <h3>还待校准</h3>
       <p>地面已去掉规则重复X，按新照片保留至少两处偏心交叉、端部跨线及浅斜接续。按你确认的方式将可见走势延至墙脚，补全遮挡段；这是走势示意，交点及纵向站位仍待校准。绿色横杆端点仍待校准。主入口净宽已确认为1.7米；其偏移量、侧门尺寸和砖缝原点仍待校准。</p>
-      <p>左墙靠A口补入向通道内收的短折段，内收量和折点仍为示意。B口（421 SPACE）只画分格轮廓，开合方式暂不确定。A口整面端墙倾斜，外向内看右端更深入；当前斜角只作示意，数值待测。</p>
+      <p>左墙靠A口补入向通道内收的短折段，内收量和折点仍为示意。B口（421 SPACE）按开放状态展示。门扇角度、开启方向及门后空间为示意。A口整面端墙倾斜，外向内看右端更深入；当前斜角只作示意，数值待测。</p>
       <a href="space.json" download="长廊展厅_空间参数.json">保存空间参数</a>
-      
+      <a href="../models/长廊展厅_空间底模_近5m试算.blend" download>下载 Blender 模型</a>
     </aside>
     <div id="status" role="status">正在载入空间…</div>
     <div class="end-label" id="label-a">A口 · 净宽1.7 m</div>
@@ -80,11 +92,18 @@
     <div class="end-label" id="label-long" hidden>左墙更长 · 差值待测</div>
     <div id="error" role="alert" hidden></div>
   </main>
+  <dialog id="realistic-dialog" aria-label="写实光照预览"></dialog>
+  <div class="walk-help walk-only"><span class="key-help">W A S D 或方向键移动 · 拖动画面转头</span><span class="touch-help">按住箭头移动 · 拖动画面转头</span><span>眼高 1.75 m</span></div>
   <footer>
     <p id="hint">拖动旋转 · 滚轮缩放 · 右键平移</p>
+    <nav id="visitor-route" aria-label="观展路线" hidden>
+      <button id="route-back" type="button" disabled>上一站</button>
+      <select id="route-stop" aria-label="选择观展站点"></select>
+      <button id="route-next" type="button">下一站</button>
+    </nav>
     <div id="walk-controls" hidden><label for="position">纵向位置</label><input id="position" type="range" min="0.3" max="30.9" step="0.1" value="0.9"><output id="position-value" for="position">0.9 m</output></div>
     <span class="maker-credit">制作者 姜昕宇</span><span class="footer-note" id="image-status">正在载入作品图像</span>
   </footer>
-  <script type="module" src="app.js?v=20261119-trial22-growing-r8"></script>
+  <script type="module" src="app.js?v=122a5cb55b1c"></script>
 </body>
 </html>

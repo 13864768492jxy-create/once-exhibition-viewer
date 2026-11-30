@@ -67,13 +67,16 @@
     "B": {
       "label": "B口 · 421 SPACE",
       "z": 31.2,
-      "openingStatus": "unknown",
+      "openingStatus": "confirmed_operable",
       "panelDivisions": [
         0.6818181818181818,
         2.5,
         4.3181818181818175
       ],
-      "status": "photo_estimate"
+      "status": "photo_estimate",
+      "previewAngleDegrees": 78,
+      "previewBeyondM": 3.0,
+      "openingNote": "用户已确认B口开放。中间两扇向邻室开启78°、门后进深为漫游示意，五金与邻室几何待测。"
     }
   },
   "metalStrips": {
@@ -328,7 +331,7 @@
       "用户最新确认：可用墙高2.95m；射灯高于2.95m，不是吊顶实测高度",
       "用户确认：方砖边长60cm",
       "用户确认：桌椅及墙面旧展示物将清空",
-      "用户暂不确定421 SPACE端是否可以打开",
+      "用户确认 B 口（421 SPACE）也会打开",
       "用户最初将空间高度量至横杆层；最新高度由3m更正为2.95m",
       "用户确认：421 SPACE相对另一端的开放主入口净宽1.7m",
       "用户命名：421 SPACE端为B口，另一端为A口",
