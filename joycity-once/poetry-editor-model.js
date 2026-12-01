@@ -7,9 +7,12 @@ const TRIAL20 = {revision: '20261118-trial20', sha: '04e5ead6ffd317af3851230e243
 const TRIAL21 = {revision: '20261118-trial21', sha: 'ce7cad5654edf970e98ad0b5b642efd481e92e11cf3701c7384bad4d8b9ba247'};
 const INDEPENDENT_TITLE_EDITION = '63eac1aab9d30389bf92483a61a8086d88c48622cb28557a67dd6bf01b385ab1';
 const GROWING_EDITION = 'd0b69742cae7c0d025a37a71956858d0acd50b8d898c1f8fbdb3b3ec232da7ab';
+const SECOND_ARTIST_EDITION = '6ab83fc2970127696003079cef5a9cbdd88ceb9ab8c54de574ba0e1886146859';
+const SIDE_READING_EDITION = 'd15e3745c204241ac7a08e1bc09654df525072df1eba5a1598070b032f619f9d';
 // Newest first. Only the exact released editions can share or migrate a draft.
 const TRIAL22_EDITIONS = [
-  '6ab83fc2970127696003079cef5a9cbdd88ceb9ab8c54de574ba0e1886146859',
+  SIDE_READING_EDITION,
+  SECOND_ARTIST_EDITION,
   INDEPENDENT_TITLE_EDITION,
   'f42fe3fc1ce07e30d392a65f64729574c345f88605bf9ab93b7e9bd379e73850',
   GROWING_EDITION,
@@ -233,6 +236,8 @@ export function createPoetryEditorModel({THREE, exhibition, layout, space, onCha
     const draftEdition = TRIAL22_EDITIONS.indexOf(draft.baseLayoutSHA256);
     const growingEdition = TRIAL22_EDITIONS.indexOf(GROWING_EDITION);
     const independentTitleEdition = TRIAL22_EDITIONS.indexOf(INDEPENDENT_TITLE_EDITION);
+    const beforeSideReading = inherited || (previousEdition && draftEdition > TRIAL22_EDITIONS.indexOf(SIDE_READING_EDITION));
+    const beforeSecondHang = inherited || (previousEdition && draftEdition > TRIAL22_EDITIONS.indexOf(SECOND_ARTIST_EDITION));
     const needsArtistTranslation = inherited ||
       (previousEdition && (artistPositionsEdition < 0 || draftEdition > artistPositionsEdition));
     const next = {transforms: {}, locks: {}};
@@ -260,12 +265,27 @@ export function createPoetryEditorModel({THREE, exhibition, layout, space, onCha
         // An untouched floor inscription follows its new base. An explicitly
         // dragged inscription stays on the spot chosen in the older draft.
         const oldFloorPose = inherited || (previousEdition && draftEdition >= growingEdition);
-        if (id === 'moonlight' && oldFloorPose && finite(offset.u) && finite(offset.v)
+        const previousOrigin = beforeSideReading && migration22?.previousFloorOrigins?.[id];
+        if (previousOrigin && finite(offset.u) && finite(offset.v)) {
+          const previousZ = id === 'moonlight' && oldFloorPose ? 26.65 : previousOrigin[1];
+          const dx = previousOrigin[0] + offset.u - entry.basePosition[0];
+          const dz = previousZ + offset.v - entry.basePosition[2];
+          const angle = entry.record.rotationY * Math.PI / 180;
+          const value = {...offset,
+            u: dx * Math.cos(angle) - dz * Math.sin(angle),
+            v: dx * Math.sin(angle) + dz * Math.cos(angle)};
+          // All three original prints are centred, with a quarter turn in the
+          // new edition. Check the old footprint first. Close to a wall the
+          // rotated print may need the smallest translation back onto the floor.
+          validated({...entry, width:entry.height, height:entry.width}, value, true);
+          const placed = Math.abs(offset.u)>EPS || Math.abs(offset.v)>EPS;
+          next.transforms[id] = validated(entry, placed ? value : offset);
+        } else if (id === 'moonlight' && oldFloorPose && finite(offset.u) && finite(offset.v)
             && (Math.abs(offset.u) > EPS || Math.abs(offset.v) > EPS)) {
           const oldFloorDepth = 26.65;
           next.transforms[id] = validated(entry, {...offset, v: offset.v + oldFloorDepth - entry.basePosition[2]}, true);
         } else {
-          const adopted = (inherited || previousEdition) && migration22?.secondAuthorOffsets?.[id];
+          const adopted = beforeSecondHang && migration22?.secondAuthorOffsets?.[id];
           // An untouched old group follows the adopted hanging. For an authored
           // displacement, convert its old local coordinates into the new base.
           const moved = offset.u !== 0 || offset.v !== 0;

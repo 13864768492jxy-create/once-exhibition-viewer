@@ -95,6 +95,7 @@ footer{min-height:65px;display:flex;justify-content:space-between;align-items:ce
 .realistic-walk .header,.realistic-walk footer,.realistic-walk #viewer-controls,.realistic-walk .end-label,.realistic-walk #status{display:none!important}
 .realistic-walk .walk-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 clamp(14px,2.5vw,34px);border-bottom:1px solid var(--line);background:var(--panel)}
 .walk-bar div{display:flex;align-items:baseline;gap:13px}.walk-bar strong{font-family:'ONCE Grotesk',sans-serif;font-size:18px}.walk-bar span,.walk-bar a{font-size:13px}.walk-bar a{display:inline-flex;align-items:center;min-height:44px}
+.walk-bar nav{display:flex;align-items:center;gap:clamp(12px,3vw,26px)}
 .realistic-walk .walk-help{display:flex;align-items:center;justify-content:space-between;padding:7px clamp(14px,2.5vw,34px);gap:8px;background:var(--panel);font-size:12px;color:var(--muted)}
 .realistic-walk #walk-loading:not([hidden]){position:absolute;inset:0;display:grid;place-content:center;background:var(--ground);color:var(--muted);font-size:14px}
 .realistic-walk #error{z-index:2}

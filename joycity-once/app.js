@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import {installBDoor,bDoorClear} from './b-door.js?v=a263207796d7';
 import {addVisitorInstallation} from './visitor-installation.js?v=20261119-trial22-light-r6';
-import { createTrackWash } from './gallery-lighting.js?v=6aebdf1bf260';
+import { createTrackWash } from './gallery-lighting.js?v=0ec3a71c3434';
 import { installRiverInk } from './river-ink.js?v=95edc3032d0a';
-import { installPoetryEditor } from './poetry-editor.js?v=20261130-author-two-poems';
+import { installPoetryEditor } from './poetry-editor.js?v=287e10efff18';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { installCatalog, catalogWorkTitle } from './catalog.js?v=20261130-growing-sequence';
-import { buildExhibition } from './exhibition.js?v=9611af15957d';
+import { buildExhibition } from './exhibition.js?v=3ad04a94fa3a';
 
 const $ = (s) => document.querySelector(s);
 const host = $('#canvas-host');
@@ -391,29 +391,33 @@ function setGroupPose(pose, framing){
   return target;
 }
 
-// Each stop advances from A towards B. Detail and reverse views keep the current stop.
+// Canonical order along the building. Each inscription has one physical mounting.
 const visitorStops = [
   ['入口前言', 'entry-foreword', 'entry-foreword-read'],
   ['ONCE · 开篇摄影', 'curation-entry-arrow', 'curation-opening-walk'],
+  ['地面 · 我在以后看见他们', 'book-arrival'],
   ['横／亘', 'language-split-word', 'language-split-lower', 'language-split-side'],
   ['一切正常 · 群山', 'curation-mountains-walk'],
   ['更远的浪正在赶来', 'curation-far-waves-walk', 'book-far-waves-print'],
   ['河流', 'curation-river-forward', 'curation-river-return', 'curation-river-wide'],
-  ['Growing Again', 'curation-growing-approach', 'curation-growing-title', 'curation-growing-left-pair', 'curation-growing-front', 'book-wave-verbs', 'book-moonlight'],
+  ['地面 · 海水越过海水', 'book-sea-floor'],
+  ['Growing Again', 'curation-growing-approach', 'curation-growing-title', 'curation-growing-left-pair', 'curation-growing-front', 'book-wave-verbs'],
+  ['地面 · 波光', 'book-moonlight'],
   ['B口 · 影像', 'curation-vessel-end', 'pillow-margin']
 ];
+let routeStops = visitorStops;
 function updateRoute(focusId){
   if ($('#visitor-route').hidden) return;
-  const index = visitorStops.findIndex(([, ...views]) => views.includes(focusId));
+  const index = routeStops.findIndex(([, ...views]) => views.includes(focusId));
   const select = $('#route-stop');
   select.selectedIndex = index + 1;
   $('#route-back').disabled = index <= 0;
-  $('#route-next').disabled = index === visitorStops.length - 1;
+  $('#route-next').disabled = index === routeStops.length - 1;
 }
 function rememberVisitorFocus(id){
   if($('#visitor-route').hidden)return;
   const url=new URL(location.href);
-  if(id===visitorStops[0][1])url.searchParams.delete('focus');
+  if(id===routeStops[0][1])url.searchParams.delete('focus');
   else url.searchParams.set('focus',id);
   history.replaceState(null,'',url);
 }
@@ -429,14 +433,28 @@ function installVisitorRoute(){
   $('.focus-select span').textContent = '审稿机位';
   $('#focus-group').setAttribute('aria-label','审稿机位');
   const select = $('#route-stop');
-  const placeholder = new Option('选择观展站点','');
-  placeholder.disabled = true;
-  select.add(placeholder);
-  visitorStops.forEach(([title,id],index) => select.add(new Option((index+1)+' / '+visitorStops.length+'　'+title,id)));
+  function setEntrance(fromB) {
+    routeStops = fromB ? [...visitorStops].reverse() : visitorStops;
+    const placeholder = new Option('选择观展站点','');
+    placeholder.disabled = true;
+    select.replaceChildren(placeholder);
+    routeStops.forEach(([title,id],index) => select.add(new Option((index+1)+' / '+routeStops.length+'　'+title,id)));
+    select.add(new Option(fromB ? '改从 A 口进入' : '改从 B 口进入', 'other-end'));
+    $('#walk-open').href = fromB ? '?walk=realistic&at=b-entry' : '?walk=realistic';
+  }
+  setEntrance(new URLSearchParams(location.search).get('from')==='B');
   const goTo=id=>{focusOnGroup(id);rememberVisitorFocus(id);};
-  select.addEventListener('change',() => goTo(select.value));
-  $('#route-back').addEventListener('click',() => goTo(visitorStops[select.selectedIndex-2][1]));
-  $('#route-next').addEventListener('click',() => goTo(visitorStops[select.selectedIndex][1]));
+  select.addEventListener('change',() => {
+    if(select.value!=='other-end') return goTo(select.value);
+    const fromB=routeStops===visitorStops;
+    const url=new URL(location.href);
+    if(fromB)url.searchParams.set('from','B');else url.searchParams.delete('from');
+    history.replaceState(null,'',url);
+    setEntrance(fromB);
+    goTo(routeStops[0][1]);
+  });
+  $('#route-back').addEventListener('click',() => goTo(routeStops[select.selectedIndex-2][1]));
+  $('#route-next').addEventListener('click',() => goTo(routeStops[select.selectedIndex][1]));
 }
 function offerSecondView(id){
   const cues={
@@ -645,19 +663,47 @@ function animate(now) {
   if((view==='entry'||view==='reverse')&&!poetryEditor?.active) advanceWalk(dt);
   else controls.update();
   poetryEditor?.update();
-  realisticLighting?.update?.(camera);
+  realisticLighting?.update?.(camera,dt);
   renderer.render(scene,camera);
 }
 
 function startLiveWalk() {
-  setView('entry');
+  const at=new URLSearchParams(location.search).get('at');
+  let enteredFromB=at==='b-entry';
+  const switchEnd=$('#walk-other-end');
+  function enter(fromB) {
+    enteredFromB=fromB;
+    setView(fromB?'reverse':'entry');
+    if(fromB){
+      walkPosition.set(data.room.width/2,eyeHeight,-data.room.length-.65);
+    }else{
+      const x=data.ends.A.mainOpening.x;
+      walkPosition.set(x,eyeHeight,-floorStartZ(x)-walkBodyRadius-.08);
+    }
+    updateWalk();
+    switchEnd.textContent=fromB?'从 A 口进入':'从 B 口进入';
+    const link=new URL(location.href);
+    if(fromB)link.searchParams.delete('at');else link.searchParams.set('at','b-entry');
+    switchEnd.href=link.href;
+  }
+  enter(enteredFromB);
+  switchEnd.addEventListener('click',event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    history.replaceState(null,'',switchEnd.href);
+    enter(!enteredFromB);
+  });
   // Stations follow the gallery’s A-to-B coordinates in metres, with an optional target height.
   const stations = {
     corridor:[2.78,2.38,2.43,10.30], entry:[.86,-.10,4.32,3.02],
     'b-door':[2.50,28.5,2.5,33,1.65], 'opening-wall':[4.46,2.73,.03,2.73,1.59], once:[3.94,11.22,.04,9.18], glass:[1.14,28.28,4.37,24.68],
     verbs:[2.52,22.91,4.96,22.005], media:[1.13,26.13,4.90,28.56], pillow:[3.19,27.32,.07,29.39]
   };
-  const station = stations[new URLSearchParams(location.search).get('at')];
+  const floorViewId={'floor-future':'book-arrival','floor-sea':'book-sea-floor','floor-moonlight':'book-moonlight'}[at];
+  const floorView=floorViewId && trialLayout.focusGroups.find(g=>g.id===floorViewId);
+  const station = floorView
+    ? [floorView.camera[0],floorView.camera[2],floorView.target[0],floorView.target[2],floorView.target[1]]
+    : stations[at];
   if(station){
     const [x,z,tx,tz,targetY=eyeHeight] = station;
     const metres = Math.max(z,floorStartZ(x)+walkBodyRadius);
@@ -948,7 +994,7 @@ async function init(){try{
   if(is22 && !typographyCompare && !baseline && !liveWalk)installVisitorRoute();
   if(liveWalk)startLiveWalk();
   else if(initialFocus&&trialLayout.focusGroups.some(g=>g.id===initialFocus))focusOnGroup(initialFocus);
-  else if(comparingCurrent)focusOnGroup(is22?'entry-foreword':'curation-opening-walk');
+  else if(comparingCurrent)focusOnGroup(is22?routeStops[0][1]:'curation-opening-walk');
   else setView('overview');
   document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
   const panel=(open)=>{$('#details-panel').hidden=!open;$('#details-button').setAttribute('aria-expanded',String(open));};
@@ -1010,8 +1056,8 @@ async function init(){try{
     if (event.currentTarget === openRealistic) {
       if (id === 'pillow-margin') angle = 'pillow';
       else if (id === 'book-wave-verbs') angle = 'verbs';
-      else if (visitorStops[6].includes(id)) angle = 'glass';
-      else if (visitorStops[7].includes(id)) angle = 'media';
+      else if (visitorStops.find(stop=>stop[1]==='curation-growing-approach').includes(id)) angle = 'glass';
+      else if (id==='curation-vessel-end') angle = 'media';
       else if (id === 'entry-foreword-read') angle = 'entry';
       else if (!id || id === 'entry-foreword') angle = 'corridor';
     }
@@ -1053,7 +1099,7 @@ async function init(){try{
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#error').hidden=false;$('#error').textContent='三维画面连接中断，请刷新页面重新载入。';cancelAnimationFrame(raf);});
   installCatalog({layout:trialLayout,onInspect:focusOnWork,onFocus:focusOnGroup});
   if(liveWalk){
-    const [{applyRealisticWalk}] = await Promise.all([import('./realistic-walk.js?v=de680453b109'),exhibition.ready]);
+    const [{applyRealisticWalk}] = await Promise.all([import('./realistic-walk.js?v=9a5d71e51478'),exhibition.ready]);
     realisticLighting=await applyRealisticWalk({scene,renderer,layout:trialLayout,space:data,camera,exhibition,groups,walls,roomLights,trackWash});
     realisticLighting?.update?.(camera);
     renderer.render(scene,camera);

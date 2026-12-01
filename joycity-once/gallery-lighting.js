@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import { continuousTrackHead } from './gallery-print-light.js?v=816416e6c8a9';
+import { continuousTrackHead } from './gallery-print-light.js?v=6703448ecc58';
 
 // All coordinates used to aim and bake heads are in the measured-room convention (+Z toward B).
 // This is a relative lighting study. Beam spreads and intensities are design values.

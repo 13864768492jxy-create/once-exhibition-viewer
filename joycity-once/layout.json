@@ -1351,14 +1351,14 @@
       "id": "future",
       "text": "我在以后看见他们，\n迎着风，\n谈论着明天。",
       "position": [
-        2.35,
+        1.08,
         0.009,
-        3.75
+        3.16
       ],
       "fontSize": 0.11889135210701589,
       "width": 1.5708988764044944,
       "surface": "floor",
-      "rotationY": 0,
+      "rotationY": -90,
       "weight": 400,
       "fontFamily": "authored-book-20261116",
       "fontWidthScale": 1,
@@ -1378,7 +1378,7 @@
         "localCenterY": 0
       },
       "preserveAuthoredInk": true,
-      "note": "开篇沿用原稿三行的疏密与停顿，原位保留。",
+      "note": "朝向 ONCE 开篇摄影与独立玻璃。",
       "sourceBookPage": 3,
       "sourceBookPages": [
         3
@@ -1807,14 +1807,14 @@
       "id": "sea",
       "text": "海水越过海水，\nSea / sea,",
       "position": [
-        2.75,
+        1.3,
         0.009,
-        20.6
+        20.66
       ],
       "fontSize": 0.18461532592773439,
       "width": 1.0615384615384615,
       "surface": "floor",
-      "rotationY": 0,
+      "rotationY": -90,
       "weight": 400,
       "fontFamily": "authored-book-20261116",
       "fontWidthScale": 1,
@@ -1833,7 +1833,7 @@
         "localCenterX": 0,
         "localCenterY": 0
       },
-      "note": "保留原稿不同大小、灰度与中英文叠置，地面仍只承担这一组海水。",
+      "note": "朝向左墙上的「让夜晚走向岸边」。",
       "preserveAuthoredInk": true,
       "sourceBookPage": 22,
       "sourceBookPages": [
@@ -1993,14 +1993,14 @@
       "id": "moonlight",
       "text": "波光，是月亮在海里的迁徙。",
       "position": [
-        2.3,
+        3.92,
         0.009,
-        27.48
+        28.0
       ],
       "fontSize": 0.139529625358705,
       "width": 0.958252427184466,
       "surface": "floor",
-      "rotationY": 0,
+      "rotationY": 90,
       "weight": 400,
       "fontFamily": "authored-book-20261116",
       "fontWidthScale": 1,
@@ -2020,7 +2020,7 @@
         "localCenterY": 0
       },
       "preserveAuthoredInk": true,
-      "note": "合并菲林29与纸页31的原坐标：月从另一层补入，亮较重；将覆合后的完整句子留在地面，避免半句话无法接读。",
+      "note": "朝向右墙上的夜空与群星。",
       "sourceBookPage": 29,
       "sourceBookPages": [
         29,
@@ -2122,25 +2122,15 @@
       "id": "book-moonlight",
       "label": "原稿29＋31 · 波光与迁徙",
       "camera": [
-        2.3,
-        2.4,
-        27.48
+        1.99,
+        1.75,
+        28.0
       ],
       "target": [
-        2.3,
-        0,
-        27.48
-      ],
-      "cameraUp": [
-        0,
-        0,
-        1
-      ],
-      "framing": {
-        "projection": "orthographic",
-        "width": 2.4,
-        "height": 2.2
-      }
+        3.92,
+        0.009,
+        28.0
+      ]
     },
     {
       "id": "book-wave-verbs",
@@ -2204,14 +2194,14 @@
       "id": "book-arrival",
       "label": "原稿03 · 开篇的疏密",
       "camera": [
-        2.35,
-        3,
-        1.9
+        3.07,
+        1.75,
+        3.16
       ],
       "target": [
-        2.35,
-        0,
-        3.75
+        1.08,
+        0.009,
+        3.16
       ]
     },
     {
@@ -2330,14 +2320,14 @@
       "id": "book-sea-floor",
       "label": "原稿22 · 海水越过地面",
       "camera": [
-        2.6,
-        2.1,
-        18.6
+        3.12,
+        1.75,
+        20.66
       ],
       "target": [
-        2.6,
-        0,
-        21.2
+        1.3,
+        0.009,
+        20.66
       ]
     },
     {
@@ -5275,6 +5265,20 @@
           "v": -1.016724871617629,
           "scale": 1
         }
+      },
+      "previousFloorOrigins": {
+        "future": [
+          2.35,
+          3.75
+        ],
+        "sea": [
+          2.75,
+          20.6
+        ],
+        "moonlight": [
+          2.3,
+          27.48
+        ]
       }
     },
     "artistArrangement": {

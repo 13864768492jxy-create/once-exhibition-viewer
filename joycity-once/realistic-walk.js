@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {installBDoor} from './b-door.js?v=a263207796d7';
-import { applyWalkArt } from './realistic-walk-art.js?v=91b73c178792';
+import { applyWalkArt } from './realistic-walk-art.js?v=ea2ffbc097d3';
 
 const lightRoot = new URL('./realistic/walk-light/', import.meta.url);
 const envRoot = new URL('./realistic/walk-env/', import.meta.url);
@@ -398,7 +398,25 @@ export async function applyRealisticWalk({scene,renderer,layout,space,camera,exh
   scene.updateMatrixWorld(true);
   const art=await applyWalkArt({scene,renderer,layout,space,camera,exhibition,fields,reflectionProbes,studyRevision:revision,lightAt:makeSampler(fields)});
   const updateFloor=makeFloorReflection(renderer,scene,room.floor,room.floorSurface);
+  const pillow=layout.works.find(work=>work.projectionVideo);
+  const centre=pillow && exhibition.focusTarget(pillow.id)?.target;
+  const projected=centre && new THREE.Vector3(centre[0],centre[1],-centre[2]);
+  const toScreen=new THREE.Vector3(), forward=new THREE.Vector3();
+  let metering=0;
   return {stats:{floorReflection:true,fields:Object.keys(fields).length,source:manifest.source,samples:manifest.samples,exposureEV:manifest.exposureEV,
     hdrProbes:reflectionProbes.length,ceilingM:room.ceilingHeight,art:art?.stats},
-    update(visitor){art?.update?.(visitor);updateFloor(visitor);}};
+    update(visitor,dt=1/60){
+      let weight=0;
+      if(projected && exhibition.pillowProjectionActive){
+        toScreen.subVectors(projected,visitor.position);
+        const distance=toScreen.length();
+        const facing=visitor.getWorldDirection(forward).dot(toScreen.normalize());
+        weight=(1-THREE.MathUtils.smoothstep(distance,4,6)) * THREE.MathUtils.smoothstep(facing,.64,.93);
+      }
+      // Expose for the film as it fills the visitor's view. Apply exposure
+      // to the entire frame, so the surrounding wall and white cotton agree.
+      metering+=(weight-metering)*(-Math.expm1(-4.5*dt));
+      renderer.toneMappingExposure=2**(manifest.exposureEV-1.65*metering);
+      art?.update?.(visitor);updateFloor(visitor);
+    }};
 }

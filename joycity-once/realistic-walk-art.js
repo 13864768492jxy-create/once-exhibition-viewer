@@ -170,8 +170,8 @@ function dressCloth(mesh, irradiance) {
     shader.vertexShader = 'attribute vec3 clothRadiance; varying vec3 measuredFabricLight;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nmeasuredFabricLight = clothRadiance;');
     shader.fragmentShader = 'varying vec3 measuredFabricLight;\n' + shader.fragmentShader;
-    // In this continuously lit passage, switching the projector on adds light.
-    // Apply the measured white-cloth radiance after the schematic mode's room-dimming multiplier.
+    // This field includes the two dimmed wall washers and the ordinary aisle
+    // lighting. The film adds light to the same piece of cotton.
     shader.fragmentShader = shader.fragmentShader.replace('#include <aomap_fragment>', `
       reflectedLight.directDiffuse = vec3(0.);
       reflectedLight.indirectDiffuse = measuredFabricLight * diffuseColor.rgb * vec3(.92,.92,.90);
@@ -325,6 +325,21 @@ export async function applyWalkArt({scene, renderer, layout, space, exhibition, 
       if (!mesh.isMesh) continue;
       if (mesh.name === '纸上诗_玻璃') { reflective(mesh,'framing'); stats.clearGlass++; }
       else if (mesh.userData.frameRails) frame(mesh);
+      else if (poem.userData.kind==='floorPoem' && poem.userData.layout.preserveAuthoredInk && mesh.material.map) {
+        // Ink covers the lit terrazzo. A pale grey stroke must still be
+        // darker than its own tile as the viewing angle or illumination changes.
+        const ink=mesh.material.clone();
+        ink.toneMapped=false;
+        ink.transparent=true;
+        ink.premultipliedAlpha=true;
+        ink.blending=THREE.MultiplyBlending;
+        ink.onBeforeCompile=shader=>{
+          shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
+            '#include <map_fragment>\n diffuseColor.rgb=max(diffuseColor.rgb,vec3(.012));');
+        };
+        ink.customProgramCacheKey=()=>'walk-floor-pigment';
+        replace(mesh,ink);
+      }
       else if (mesh.material.isMeshBasicMaterial) matte(mesh, undefined, paperReceivers[poem.userData.poemId]);
     }
   }

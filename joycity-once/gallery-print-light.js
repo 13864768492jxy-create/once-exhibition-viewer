@@ -93,7 +93,9 @@ export function continuousTrackHead(space, rowIndex, columnIndex) {
   const aim = new THREE.Vector3(targetX - x, targetY - (lighting.railHeight - .15), dz).normalize();
   const active = !crossFill || ((rowIndex + 1) % 2 === (left ? 0 : 1) && z < 27);
   const fadeAtB = THREE.MathUtils.clamp((z - 26.4) / 3.2, 0, 1);
-  const power = (crossFill ? 86 : aisle ? 68 : 157) / 70 * (1 - fadeAtB * (aisle ? .16 : .31));
+  let power = (crossFill ? 86 : aisle ? 68 : 157) / 70 * (1 - fadeAtB * (aisle ? .16 : .31));
+  if (columnIndex === 2 && rowIndex === 17) power *= .30;
+  if (columnIndex === 2 && rowIndex === 18) power *= .065;
   const halfAngle = THREE.MathUtils.degToRad((crossFill ? 60 : aisle ? 94 : 78) / 2);
   return {x, z, aim, role, power: active ? power : 0,
     outerCos: Math.cos(halfAngle), innerCos: Math.cos(halfAngle * .34)};

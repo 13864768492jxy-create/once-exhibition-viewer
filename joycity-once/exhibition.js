@@ -633,7 +633,9 @@ export async function buildExhibition({scene, renderer, trackWash, layout = {}, 
         shader.vertexShader='varying float projectorCosine; varying vec2 fabricPosition;\n'+shader.vertexShader.replace(
           '#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n projectorCosine=max(normal.z,0.); fabricPosition=position.xy;');
         shader.fragmentShader='varying float projectorCosine; varying vec2 fabricPosition;\n'+shader.fragmentShader.replace(
-          '#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance *= projectorCosine;');
+          '#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+          float filmLuma = dot(totalEmissiveRadiance, vec3(.2126,.7152,.0722));
+          totalEmissiveRadiance = max(vec3(0.), mix(vec3(filmLuma), totalEmissiveRadiance, 1.35)) * projectorCosine;`);
         shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
           vec2 thread = fabricPosition * vec2(1190.,1420.);
           vec2 resolved = vec2(1.) - smoothstep(vec2(.12),vec2(.5),fwidth(thread));
@@ -1299,7 +1301,7 @@ export async function buildExhibition({scene, renderer, trackWash, layout = {}, 
     if(!projectionVideo){projectionVideo=document.createElement('video');projectionVideo.src=record.projectionVideo;projectionVideo.muted=true;projectionVideo.loop=true;projectionVideo.playsInline=true;projectionVideo.preload='none';projectionVideo.hidden=true;projectionVideo.id='pillow-projection-video';document.body.append(projectionVideo);
       projectionTexture=new THREE.VideoTexture(projectionVideo);projectionTexture.colorSpace=THREE.SRGBColorSpace;
     }
-    if(projectionVideo.paused){await projectionVideo.play();projectionMaterials.forEach(m=>{m.emissiveMap=projectionTexture;m.emissiveIntensity=.9;m.userData.clothLight.value=.32;m.needsUpdate=true;});return true;}
+    if(projectionVideo.paused){await projectionVideo.play();projectionMaterials.forEach(m=>{m.emissiveMap=projectionTexture;m.emissiveIntensity=4;m.userData.clothLight.value=.19;m.needsUpdate=true;});return true;}
     projectionVideo.pause();projectionMaterials.forEach(m=>{m.emissiveMap=m.userData.still;m.emissiveIntensity=0;m.userData.clothLight.value=.85;m.needsUpdate=true;});return false;
   }
 
@@ -1311,6 +1313,7 @@ export async function buildExhibition({scene, renderer, trackWash, layout = {}, 
   });
   group.updateMatrixWorld(true);
   return {
+    get pillowProjectionActive(){return Boolean(projectionTexture && projectionMaterials[0]?.emissiveMap===projectionTexture);},
     togglePillowProjection, group, surfaces, works, environmentFields, poemGroups, botanicalGroups, textScreens, poetryGlassPanels, joinedGlassGroups, ceilingStudy, collisionRects, ready, stats, setFinish, setPrintedGlassStudy, refreshGlassReflections,
     setVisible(visible) { group.visible = Boolean(visible); },
     focusTarget(id) {
